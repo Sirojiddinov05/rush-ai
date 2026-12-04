@@ -1,0 +1,28 @@
+{
+  "schema": "rush_service_status_responses_review",
+  "selected_status": null,
+  "status_options": {
+    "working": {
+      "label_ru": "Работает",
+      "answers": {
+        "ru": "Здравствуйте! Сервис Rush работает в обычном режиме. Откройте приложение и проверьте доступные самокаты на карте. Если самокаты не отображаются, сообщите нам, чтобы мы могли разобраться.",
+        "uz_lat": "Assalomu alaykum! Rush xizmati odatdagi tartibda ishlamoqda. Ilovani ochib, xaritada mavjud samokatlarni tekshiring. Agar samokatlar ko‘rinmasa, bizga xabar bering, vaziyatni aniqlashga yordam beramiz."
+      }
+    },
+    "maintenance": {
+      "label_ru": "Улучшение сервиса",
+      "answers": {
+        "ru": "Здравствуйте! Сейчас мы работаем над улучшением сервиса Rush, поэтому самокаты временно недоступны. Благодарим за понимание и терпение!",
+        "uz_lat": "Assalomu alaykum! Hozir Rush xizmatini yaxshilash ustida ishlayapmiz, shu sababli samokatlar vaqtincha mavjud emas. Tushunganingiz va sabringiz uchun rahmat!"
+      }
+    },
+    "preparing": {
+      "label_ru": "Подготовка к запуску",
+      "answers": {
+        "ru": "Здравствуйте! Сейчас мы готовимся к возобновлению работы самокатов Rush. Информация о доступных самокатах появится в приложении после запуска. Благодарим за ожидание!",
+        "uz_lat": "Assalomu alaykum! Hozir Rush samokatlari faoliyatini qayta boshlashga tayyorgarlik ko‘ryapmiz. Xizmat ishga tushgach, mavjud samokatlar haqidagi ma’lumot ilovada paydo bo‘ladi. Kutganingiz uchun rahmat!"
+      }
+    }
+  },
+  "notes": "Три отдельных варианта; выбранный текущий статус не задан. Тексты uz_lat и uz_cyr — черновики перевода. Нельзя использовать при неизвестном статусе."
+}

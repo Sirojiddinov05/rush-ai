@@ -1,0 +1,1450 @@
+{
+  "metadata": {
+    "title": "Rush AI — восстановленные шаблоны из переписки",
+    "source_file": "118.txt",
+    "source_character_count": 99919,
+    "total_numbered_slots": 118,
+    "topics_found": 117,
+    "partial_templates": 1,
+    "missing_or_no_template": [
+      8,
+      26,
+      104,
+      114
+    ],
+    "languages": [
+      "ru",
+      "uz_lat"
+    ],
+    "policy": "Текст шаблонов перенесён из предоставленной переписки без генерации переводов. Автоматическая отправка выключена до проверки.",
+    "complete_two_language_templates": 118
+  },
+  "entries": [
+    {
+      "number": 1,
+      "topic": "Самокаты не работают",
+      "answers": {
+        "ru": "Здравствуйте! В настоящее время самокаты Rush временно недоступны. Мы активно работаем над улучшением сервиса и планируем в ближайшее время возобновить работу. Благодарим за понимание и терпение!",
+        "uz_lat": "Assalomu alaykum! Hozirda Rush samokatlari vaqtincha ishlamayapti. Biz xizmat sifatini yaxshilash ustida faol ishlayapmiz va yaqin orada samokatlarni qayta ishga tushirishni rejalashtiryapmiz. Tushunganingiz va sabringiz uchun rahmat!"
+      },
+      "status": "partial",
+      "source_lines": 4,
+      "notes": "Ответ зависит от текущего статуса сервиса.",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 2,
+      "topic": "Дата запуска",
+      "answers": {
+        "ru": "Здравствуйте! Точная дата возобновления работы самокатов Rush пока неизвестна. Как только сервис снова заработает, мы сразу сообщим об этом. Спасибо за понимание!",
+        "uz_lat": "Assalomu alaykum! Rush samokatlari qayta ishga tushadigan aniq sana hozircha ma’lum emas. Xizmat qayta ishga tushishi bilan bu haqda darhol xabar beramiz. Tushunganingiz uchun rahmat!"
+      },
+      "status": "transcribed",
+      "source_lines": 89,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 3,
+      "topic": "Возврат денег и баланс",
+      "answers": {
+        "ru": "Здравствуйте! К сожалению, вернуть средства с баланса Rush обратно на банковскую карту невозможно. Однако ваши деньги останутся на балансе приложения. После возобновления работы сервиса вы сможете использовать их для поездок на самокатах Rush.",
+        "uz_lat": "Assalomu alaykum! Afsuski, Rush balansidagi mablag‘larni bank kartasiga qaytarish imkoniyati mavjud emas. Biroq mablag‘laringiz ilova balansida saqlanib qoladi. Xizmat qayta ishga tushgach, ulardan Rush samokatlarida sayohat qilish uchun foydalanishingiz mumkin."
+      },
+      "status": "transcribed",
+      "source_lines": 112,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 4,
+      "topic": "Промокоды и скидки",
+      "answers": {
+        "ru": "Промокод startrush даёт новым пользователям 25 000 сум на баланс Rush. Для действующих пользователей эта акция недоступна.",
+        "uz_lat": "startrush promokodi faqat yangi foydalanuvchilar uchun. U Rush balansiga 25 000 so‘m bonus beradi."
+      },
+      "status": "transcribed",
+      "source_lines": 154,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 5,
+      "topic": "Технические проблемы",
+      "answers": {
+        "ru": "Здравствуйте! Для решения вашей проблемы необходимо обратиться к специалисту. Я передам ваше обращение оператору поддержки Rush. Пожалуйста, ожидайте ответа.",
+        "uz_lat": "Assalomu alaykum! Muammoingizni hal qilish uchun mutaxassis yordami kerak. Murojaatingizni Rush qo‘llab-quvvatlash operatoriga yo‘naltiraman. Iltimos, operator javobini kuting."
+      },
+      "status": "transcribed",
+      "source_lines": 193,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 6,
+      "topic": "Тарифы и стоимость поездок",
+      "answers": {
+        "ru": "Здравствуйте! Стоимость поездки на самокатах Rush составляет 790 сум за минуту. Также доступен пакет на 30 минут за 17 900 сум, действующий в течение одного дня. Бронирование пока бесплатное.",
+        "uz_lat": "Assalomu alaykum! Rush samokatlarida har bir daqiqa narxi 790 so‘m. Shuningdek, 17 900 so‘mga 30 daqiqalik paket mavjud bo‘lib, u bir kun davomida amal qiladi. Hozircha samokatni band qilish bepul."
+      },
+      "status": "requires_review",
+      "source_lines": 212,
+      "notes": "Тарифы описаны как планируемые после перезапуска; перед отправкой нужно подтвердить их актуальность.",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 7,
+      "topic": "Пакет на 30 минут",
+      "answers": {
+        "ru": "Здравствуйте! Если вы приобрели пакет на 30 минут и использовали только часть времени, оставшиеся минуты сохраняются. Вы можете использовать их для следующих поездок в течение 24 часов.",
+        "uz_lat": "Assalomu alaykum! Agar siz 30 daqiqalik paketni xarid qilib, uning faqat bir qismini ishlatgan bo‘lsangiz, qolgan daqiqalar saqlanib qoladi. Ulardan 24 soat ichida keyingi safarlarda foydalanishingiz mumkin."
+      },
+      "status": "transcribed",
+      "source_lines": 263,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 8,
+      "topic": null,
+      "answers": {
+        "ru": "Здравствуйте! Уточните, пожалуйста, что произошло и чем мы можем вам помочь.",
+        "uz_lat": "Assalomu alaykum! Iltimos, nima bo‘lganini va sizga qanday yordam bera olishimizni ayting."
+      },
+      "status": "not_found",
+      "source_lines": null,
+      "notes": "В предоставленном тексте не найден вопрос или готовый шаблон №8. Добавлено уточнение на трёх языках для оператора.",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 9,
+      "topic": "Проблема с завершением аренды",
+      "answers": {
+        "ru": "Здравствуйте! Ваше обращение требует помощи оператора Rush. Пожалуйста, ожидайте подключения специалиста.",
+        "uz_lat": "Assalomu alaykum! Ushbu muammoni hal qilish uchun Rush operatorining yordami zarur. Iltimos, mutaxassis javobini kuting."
+      },
+      "status": "transcribed",
+      "source_lines": 290,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 10,
+      "topic": "Самокат не начинает движение",
+      "answers": {
+        "ru": "Здравствуйте! Чтобы начать движение, сначала оттолкнитесь ногой и разгоните самокат примерно до 3 км/ч, затем плавно нажмите на рычаг газа. Если самокат всё равно не едет, рекомендуем воспользоваться другим исправным самокатом.",
+        "uz_lat": "Assalomu alaykum! Harakatni boshlash uchun avval oyog‘ingiz bilan itarilib, samokatni taxminan 3 km/soat tezlikkacha tezlashtiring. Shundan so‘ng gaz tugmasini sekin bosing. Agar samokat baribir yurmasa, boshqa soz samokatdan foydalanishni tavsiya qilamiz."
+      },
+      "status": "transcribed",
+      "source_lines": 327,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 11,
+      "topic": "Разрядился аккумулятор",
+      "answers": {
+        "ru": "Здравствуйте! Если самокат разрядился во время поездки, пожалуйста, завершите аренду через приложение Rush и воспользуйтесь другим доступным самокатом. Если завершить аренду не получается, обратитесь к оператору поддержки.",
+        "uz_lat": "Assalomu alaykum! Agar samokat safar davomida quvvatsizlanib qolsa, iltimos, Rush ilovasi orqali ijarani yakunlang va boshqa mavjud samokatdan foydalaning. Agar ijarani yakunlay olmasangiz, qo‘llab-quvvatlash operatoriga murojaat qiling."
+      },
+      "status": "transcribed",
+      "source_lines": 354,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 12,
+      "topic": "Парковка самокатов Rush (исправленная версия)",
+      "answers": {
+        "ru": "Здравствуйте! Чтобы завершить поездку, откройте карту в приложении Rush и проверьте, находитесь ли вы в разрешённой зоне парковки. Если нет — переместите самокат в ближайшую зону, отмеченную на карте, и попробуйте завершить поездку снова. Если вы уже в зоне парковки, но поездка не завершается, напишите, какое сообщение показывает приложение.",
+        "uz_lat": "Assalomu alaykum! Safarni yakunlash uchun Rush ilovasidagi xaritani ochib, ruxsat etilgan to‘xtash hududida ekaningizni tekshiring. Agar u yerda bo‘lmasangiz, samokatni xaritada ko‘rsatilgan eng yaqin hududga olib boring va safarni yana yakunlab ko‘ring. Agar hududda bo‘lsangiz-u, safar yakunlanmasa, ilovada qanday xabar chiqayotganini yozing."
+      },
+      "status": "transcribed",
+      "source_lines": 436,
+      "notes": "Взята последняя исправленная версия темы №12 (строки 436–450), а не первоначальная.",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 13,
+      "topic": "Неправильная парковка",
+      "answers": {
+        "ru": "Здравствуйте! Чтобы завершить поездку, откройте карту в приложении Rush и проверьте, находитесь ли вы в разрешённой зоне парковки. Если нет — переместите самокат в ближайшую зону, отмеченную на карте, и попробуйте завершить поездку снова. Если вы уже в зоне парковки, но поездка не завершается, напишите, какое сообщение показывает приложение.",
+        "uz_lat": "Assalomu alaykum! Safarni yakunlash uchun Rush ilovasidagi xaritani ochib, ruxsat etilgan to‘xtash hududida ekaningizni tekshiring. Agar u yerda bo‘lmasangiz, samokatni xaritada ko‘rsatilgan eng yaqin hududga olib boring va safarni yana yakunlab ko‘ring. Agar hududda bo‘lsangiz-u, safar yakunlanmasa, ilovada qanday xabar chiqayotganini yozing."
+      },
+      "status": "transcribed",
+      "source_lines": 489,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 14,
+      "topic": "Несколько самокатов",
+      "answers": {
+        "ru": "Здравствуйте! Да, в приложении Rush можно арендовать несколько самокатов одновременно с одного аккаунта. Вы можете взять самокаты для себя и друзей.",
+        "uz_lat": "Assalomu alaykum! Ha, Rush ilovasida bitta akkaunt orqali bir vaqtning o‘zida bir nechta samokatni ijaraga olish mumkin. O‘zingiz va do‘stlaringiz uchun samokatlarni ijaraga olishingiz mumkin."
+      },
+      "status": "transcribed",
+      "source_lines": 543,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 15,
+      "topic": "Количество самокатов на аккаунт",
+      "answers": {
+        "ru": "Здравствуйте! В приложении Rush можно арендовать несколько самокатов одновременно с одного аккаунта. Точное максимальное количество пока уточняется.",
+        "uz_lat": "Assalomu alaykum! Rush ilovasida bitta akkaunt orqali bir vaqtning o‘zida bir nechta samokatni ijaraga olish mumkin. Maksimal soni hozircha aniqlashtirilmoqda."
+      },
+      "status": "requires_review",
+      "source_lines": 563,
+      "notes": "Максимальное количество самокатов не уточнено.",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 16,
+      "topic": "Оплата поездок",
+      "answers": {
+        "ru": "Здравствуйте! В Rush доступны два способа оплаты: списание средств напрямую с привязанной банковской карты или оплата с баланса приложения. Вы также можете заранее пополнить баланс Rush онлайн с помощью банковской карты.",
+        "uz_lat": "Assalomu alaykum! Rush ilovasida to‘lovni ikki xil usulda amalga oshirish mumkin: ulangan bank kartasidan to‘g‘ridan-to‘g‘ri yoki ilova balansidan. Shuningdek, Rush balansini bank kartasi orqali onlayn to‘ldirishingiz mumkin."
+      },
+      "status": "transcribed",
+      "source_lines": 592,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 17,
+      "topic": "Недостаточно денег на карте",
+      "answers": {
+        "ru": "Здравствуйте! Если на банковской карте недостаточно средств для оплаты поездки, неоплаченная сумма будет отображаться как задолженность в приложении Rush.",
+        "uz_lat": "Assalomu alaykum! Agar bank kartangizda safar uchun to‘lov qilishga yetarli mablag‘ bo‘lmasa, to‘lanmagan summa Rush ilovasida qarzdorlik sifatida ko‘rsatiladi."
+      },
+      "status": "transcribed",
+      "source_lines": 632,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 18,
+      "topic": "Оплата задолженности",
+      "answers": {
+        "ru": "Здравствуйте! Задолженность за поездку оплачивается с банковской карты, привязанной к вашему аккаунту Rush. Пожалуйста, убедитесь, что на карте достаточно средств для погашения задолженности.",
+        "uz_lat": "Assalomu alaykum! Safar uchun yuzaga kelgan qarzdorlik Rush akkauntingizga ulangan bank kartasidan yechib olinadi. Iltimos, qarzdorlikni to‘lash uchun kartangizda yetarli mablag‘ borligiga ishonch hosil qiling."
+      },
+      "status": "transcribed",
+      "source_lines": 688,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 19,
+      "topic": "Повторное списание",
+      "answers": {
+        "ru": "Здравствуйте! Если с вас дважды списали деньги за одну поездку, необходимо проверить операцию. Ваше обращение требует помощи оператора Rush. Пожалуйста, ожидайте ответа специалиста.",
+        "uz_lat": "Assalomu alaykum! Agar bitta safar uchun kartangizdan ikki marta pul yechilgan bo‘lsa, to‘lovni tekshirish kerak. Ushbu masalani hal qilish uchun Rush operatorining yordami zarur. Iltimos, mutaxassis javobini kuting."
+      },
+      "status": "transcribed",
+      "source_lines": 742,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 20,
+      "topic": "Ошибка разблокировки",
+      "answers": {
+        "ru": "Здравствуйте! Если самокат не разблокируется при попытке аренды, необходимо обратиться к оператору поддержки Rush. Специалист поможет разобраться с проблемой. Пожалуйста, ожидайте ответа.",
+        "uz_lat": "Assalomu alaykum! Agar ijaraga olishda samokat qulfdan ochilmasa, Rush qo‘llab-quvvatlash operatorining yordami kerak bo‘ladi. Mutaxassis muammoni tekshirishga yordam beradi. Iltimos, javobni kuting."
+      },
+      "status": "transcribed",
+      "source_lines": 796,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 21,
+      "topic": "Ручной ввод номера самоката",
+      "answers": {
+        "ru": "Здравствуйте! Если QR-код самоката не сканируется, вы можете ввести номер самоката вручную в приложении Rush. Если проблема сохраняется, обратитесь к оператору поддержки.",
+        "uz_lat": "Assalomu alaykum! Agar samokatning QR-kodi skanerlanmasa, Rush ilovasida samokat raqamini qo‘lda kiritishingiz mumkin. Agar muammo davom etsa, qo‘llab-quvvatlash operatoriga murojaat qiling."
+      },
+      "status": "transcribed",
+      "source_lines": 852,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 22,
+      "topic": "Не удаётся найти самокат",
+      "answers": {
+        "ru": "Здравствуйте! Если самокат отображается на карте, но вы не можете его найти, пожалуйста, осмотритесь вокруг и проверьте ближайшую территорию. Если самокат так и не удалось найти, рекомендуем выбрать другой доступный самокат в приложении Rush.",
+        "uz_lat": "Assalomu alaykum! Agar samokat xaritada ko‘rsatilgan bo‘lsa-yu, uni topa olmasangiz, iltimos, atrofingizni va yaqin joylarni tekshirib ko‘ring. Agar samokat topilmasa, Rush ilovasidan boshqa mavjud samokatni tanlashingizni tavsiya qilamiz."
+      },
+      "status": "transcribed",
+      "source_lines": 906,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 23,
+      "topic": "Время бронирования",
+      "answers": {
+        "ru": "Здравствуйте! Бронирование самоката Rush пока бесплатное, но имеет ограничение по времени. Точная продолжительность бронирования уточняется.",
+        "uz_lat": "Assalomu alaykum! Rush samokatini band qilish hozircha bepul, ammo vaqt bo‘yicha cheklov mavjud. Band qilishning aniq davomiyligi hozircha aniqlashtirilmoqda."
+      },
+      "status": "requires_review",
+      "source_lines": 960,
+      "notes": "Точная продолжительность бесплатного бронирования не уточнена.",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 24,
+      "topic": "Отмена брони",
+      "answers": {
+        "ru": "Здравствуйте! Вы можете самостоятельно отменить бронирование самоката в приложении Rush. Для этого не требуется обращаться к оператору поддержки.",
+        "uz_lat": "Assalomu alaykum! Rush ilovasida samokat bronini mustaqil ravishda bekor qilishingiz mumkin. Buning uchun qo‘llab-quvvatlash operatoriga murojaat qilish shart emas."
+      },
+      "status": "transcribed",
+      "source_lines": 990,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 25,
+      "topic": "Приостановка поездки",
+      "answers": {
+        "ru": "Здравствуйте! Информацию о возможности поставить поездку на паузу и условиях оплаты во время паузы необходимо уточнить у специалиста Rush. Рекомендуем обратиться к оператору поддержки.",
+        "uz_lat": "Assalomu alaykum! Safarni vaqtincha to‘xtatib turish imkoniyati va pauza vaqtida to‘lov hisoblanishi haqidagi ma’lumotni Rush mutaxassisidan aniqlashtirish kerak. Iltimos, qo‘llab-quvvatlash operatoriga murojaat qiling."
+      },
+      "status": "requires_review",
+      "source_lines": 1019,
+      "notes": "Правила паузы и оплаты во время паузы не подтверждены; ответ направляет к оператору.",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 26,
+      "topic": "Возрастные ограничения",
+      "answers": {
+        "ru": "Здравствуйте! Арендовать самокаты Rush можно с 16 лет. Пожалуйста, соблюдайте правила использования самокатов и дорожного движения.",
+        "uz_lat": "Assalomu alaykum! Rush samokatlarini 16 yoshdan boshlab ijaraga olish mumkin. Iltimos, samokatdan foydalanish va yo‘l harakati qoidalariga rioya qiling."
+      },
+      "status": "transcribed",
+      "source_lines": 1036,
+      "notes": "Согласованный русский текст и перевод на узбекскую латиницу.",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 27,
+      "topic": "Где будут работать самокаты",
+      "answers": {
+        "ru": "Здравствуйте! Пока возобновление работы самокатов Rush планируется только в Ташкенте. Мы работаем над улучшением сервиса и сообщим о запуске через приложение Rush.",
+        "uz_lat": "Assalomu alaykum! Hozircha Rush samokatlarini qayta ishga tushirish faqat Toshkent shahrida rejalashtirilgan. Biz xizmatimizni yaxshilash ustida ishlayapmiz va ishga tushirilishi haqida Rush ilovasi orqali xabar beramiz."
+      },
+      "status": "transcribed",
+      "source_lines": 1083,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 28,
+      "topic": "Доступность по районам",
+      "answers": {
+        "ru": "Здравствуйте! После перезапуска самокаты Rush будут доступны в определённых районах Ташкента. Проверить доступные зоны и расположение самокатов можно будет на карте в приложении Rush.",
+        "uz_lat": "Assalomu alaykum! Rush samokatlari qayta ishga tushirilgach, Toshkentning ayrim hududlarida mavjud bo‘ladi. Mavjud hududlar va samokatlarning joylashuvini Rush ilovasidagi xarita orqali tekshirishingiz mumkin."
+      },
+      "status": "transcribed",
+      "source_lines": 1137,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 29,
+      "topic": "Предложения клиентов",
+      "answers": {
+        "ru": "Здравствуйте! Спасибо за ваше предложение! Мы учитываем пожелания пользователей по расширению зон работы Rush. Ваше предложение о добавлении самокатов в новый район будет передано нашей команде.",
+        "uz_lat": "Assalomu alaykum! Taklifingiz uchun rahmat! Biz Rush xizmatining hududlarini kengaytirish bo‘yicha foydalanuvchilarning takliflarini inobatga olamiz. Sizning taklifingiz jamoamizga yetkaziladi."
+      },
+      "status": "transcribed",
+      "source_lines": 1154,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 30,
+      "topic": "Повреждённый самокат",
+      "answers": {
+        "ru": "Здравствуйте! Спасибо, что сообщили о проблеме. Пожалуйста, отправьте номер повреждённого самоката и его местоположение. Мы передадим информацию специалистам Rush для проверки. Не используйте повреждённый самокат.",
+        "uz_lat": "Assalomu alaykum! Muammo haqida xabar berganingiz uchun rahmat. Iltimos, shikastlangan samokatning raqami va joylashuvini yuboring. Ma’lumotni tekshirish uchun Rush mutaxassislariga yetkazamiz. Shikastlangan samokatdan foydalanmang."
+      },
+      "status": "transcribed",
+      "source_lines": 1244,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 31,
+      "topic": "Потерянные вещи",
+      "answers": {
+        "ru": "Здравствуйте! К сожалению, Rush не несёт ответственности за потерянные личные вещи пользователей. Рекомендуем самостоятельно проверить места, где вы могли оставить своё имущество.",
+        "uz_lat": "Assalomu alaykum! Afsuski, Rush foydalanuvchilarning yo‘qolgan shaxsiy buyumlari uchun javobgarlikni o‘z zimmasiga olmaydi. Buyumlaringizni yo‘qotgan bo‘lishingiz mumkin bo‘lgan joylarni tekshirib ko‘rishingizni tavsiya qilamiz."
+      },
+      "status": "requires_review",
+      "source_lines": 1260,
+      "notes": "Формулировку об ответственности за вещи нужно сверить с пользовательским соглашением Rush.",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 32,
+      "topic": "Количество пассажиров",
+      "answers": {
+        "ru": "Здравствуйте! На одном самокате Rush разрешено передвигаться только одному человеку. Кататься вдвоём на одном самокате запрещено в целях безопасности. Для совместной поездки рекомендуем арендовать отдельный самокат для каждого человека.",
+        "uz_lat": "Assalomu alaykum! Rush samokatida faqat bir kishi harakatlanishi mumkin. Xavfsizlik sababli bitta samokatda ikki kishi yurishi taqiqlanadi. Birgalikda sayr qilish uchun har bir kishiga alohida samokat ijaraga olishni tavsiya qilamiz."
+      },
+      "status": "transcribed",
+      "source_lines": 1350,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 33,
+      "topic": "Максимальная скорость",
+      "answers": {
+        "ru": "По правилам дорожного движения максимальная скорость самокатов Rush ограничена до 20 км/ч. Пожалуйста, соблюдайте правила дорожного движения и будьте внимательны во время поездки.",
+        "uz_lat": "Yo‘l harakati qoidalariga muvofiq, Rush samokatlarining maksimal tezligi 20 km/soat bilan cheklangan. Iltimos, yo‘l harakati qoidalariga rioya qiling va safar davomida ehtiyot bo‘ling."
+      },
+      "status": "transcribed",
+      "source_lines": 1404,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 34,
+      "topic": "Серые зоны (ограничение скорости до 5 км/ч)",
+      "answers": {
+        "ru": "Здравствуйте! Посмотрите на карте Rush, где находится самокат. Вне зоны поездок он не едет. Если вы за её пределами, пожалуйста, вернитесь в разрешённую зону. В серой зоне скорость ограничена до 5 км/ч, в обычной зоне можно ехать до 20 км/ч.",
+        "uz_lat": "Assalomu alaykum! Rush xaritasida samokat qayerda turganini tekshiring. Ruxsat etilgan hududdan tashqarida samokat yurmaydi. Agar hududdan tashqarida bo‘lsangiz, iltimos, ruxsat etilgan hududga qayting. Kulrang hududda tezlik 5 km/soatgacha, odatiy hududda esa 20 km/soatgacha."
+      },
+      "status": "transcribed",
+      "source_lines": 1463,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 35,
+      "topic": "Самокат едет медленно вне серой зоны",
+      "answers": {
+        "ru": "Если самокат находится вне серой зоны, но продолжает ехать медленно или не движется, вопрос нужно передать специалисту.",
+        "uz_lat": "Agar samokat kulrang hududdan tashqarida bo‘lsa-yu, baribir sekin yursa yoki yurmasa, masalani mutaxassisga yuborish kerak."
+      },
+      "status": "transcribed",
+      "source_lines": 1480,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 36,
+      "topic": "Самокат остановился во время поездки",
+      "answers": {
+        "ru": "Здравствуйте! Если самокат внезапно перестал работать, пожалуйста, прекратите поездку и завершите аренду через приложение Rush. После этого можете воспользоваться другим исправным самокатом. Если завершить аренду не получается, обратитесь к оператору поддержки.",
+        "uz_lat": "Assalomu alaykum! Agar samokat to‘satdan ishlamay qolsa, iltimos, harakatni to‘xtating va Rush ilovasi orqali ijarani yakunlang. Shundan so‘ng boshqa soz samokatdan foydalanishingiz mumkin. Agar ijarani yakunlay olmasangiz, qo‘llab-quvvatlash operatoriga murojaat qiling."
+      },
+      "status": "transcribed",
+      "source_lines": 1570,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 37,
+      "topic": "Проблемы с тормозами",
+      "answers": {
+        "ru": "Здравствуйте! Если тормоза самоката работают неисправно, пожалуйста, прекратите поездку в безопасном месте и не используйте этот самокат повторно. Сообщите номер самоката и его местоположение. Для проверки проблемы необходима помощь оператора Rush.",
+        "uz_lat": "Assalomu alaykum! Agar samokatning tormozlari nosoz bo‘lsa, iltimos, xavfsiz joyda harakatni to‘xtating va bu samokatdan qayta foydalanmang. Samokat raqami va joylashuvini yuboring. Muammoni tekshirish uchun Rush operatorining yordami kerak."
+      },
+      "status": "transcribed",
+      "source_lines": 1626,
+      "notes": "Сохранены две версии: срочный ответ по неисправным тормозам и обновлённый ответ по общим неисправностям.",
+      "additional_variants": [
+        {
+          "topic": "Сообщение о неисправности (обновление в переписке)",
+          "answers": {
+            "ru": "Здравствуйте! Если вы заметили неисправность самоката, пожалуйста, прекратите его использование. После завершения поездки вы можете оставить отзыв в приложении Rush и описать возникшую проблему. Также можно сообщить номер самоката и его местоположение оператору поддержки.",
+            "uz_lat": "Assalomu alaykum! Agar samokatda nosozlik sezsangiz, iltimos, undan foydalanishni to‘xtating. Safarni yakunlaganingizdan so‘ng Rush ilovasida fikr qoldirib, muammoni yozishingiz mumkin. Shuningdek, samokat raqami va joylashuvini qo‘llab-quvvatlash operatoriga yuborishingiz mumkin."
+          },
+          "source_lines": 1680
+        }
+      ],
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 38,
+      "topic": "Авария или травма",
+      "answers": {
+        "ru": "Здравствуйте! Нам очень жаль, что произошла такая ситуация. Пожалуйста, прекратите использование самоката. Если вы получили травму, обратитесь за медицинской помощью. Ваше обращение требует срочного внимания оператора Rush.",
+        "uz_lat": "Assalomu alaykum! Bunday holat yuz berganidan afsusdamiz. Iltimos, samokatdan foydalanishni to‘xtating. Agar jarohat olgan bo‘lsangiz, tibbiy yordamga murojaat qiling. Murojaatingiz Rush operatorining shoshilinch e’tiborini talab qiladi."
+      },
+      "status": "transcribed",
+      "source_lines": 1728,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 39,
+      "topic": "Жалоба на высокие цены",
+      "answers": {
+        "ru": "Спасибо за ваше мнение! Мы учитываем отзывы и пожелания наших клиентов.",
+        "uz_lat": "Fikringiz uchun rahmat! Biz mijozlarimizning fikr va takliflarini inobatga olamiz."
+      },
+      "status": "transcribed",
+      "source_lines": 1865,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 40,
+      "topic": "Возврат денег за неудачную поездку",
+      "answers": {
+        "ru": "Здравствуйте! Для проверки списания и рассмотрения вопроса о возврате денежных средств необходимо обратиться к оператору поддержки Rush.",
+        "uz_lat": "Assalomu alaykum! Pul yechib olinishi holatini tekshirish va mablag‘ni qaytarish masalasini ko‘rib chiqish uchun Rush qo‘llab-quvvatlash operatoriga murojaat qiling."
+      },
+      "status": "transcribed",
+      "source_lines": 1873,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 41,
+      "topic": "Можно ли кататься во время дождя?",
+      "answers": {
+        "ru": "Да, во время дождя пользоваться самокатом разрешено. Пожалуйста, будьте осторожны: мокрая дорога может быть скользкой.",
+        "uz_lat": "Ha, yomg‘ir paytida samokatdan foydalanish mumkin. Iltimos, ehtiyot bo‘ling: ho‘l yo‘l sirpanchiq bo‘lishi mumkin."
+      },
+      "status": "transcribed",
+      "source_lines": 1881,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 42,
+      "topic": "Можно ли кататься ночью?",
+      "answers": {
+        "ru": "Да, ограничений по времени суток нет. Когда сервис работает, пользоваться самокатами Rush можно и ночью.",
+        "uz_lat": "Ha, kunning vaqtiga qarab cheklovlar yo‘q. Xizmat ishlayotgan paytda Rush samokatlaridan tunda ham foydalanish mumkin."
+      },
+      "status": "transcribed",
+      "source_lines": 1889,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 43,
+      "topic": "Как удалить аккаунт Rush?",
+      "answers": {
+        "ru": "Здравствуйте! Вы можете самостоятельно удалить свой аккаунт через приложение Rush.",
+        "uz_lat": "Assalomu alaykum! Rush ilovasi orqali akkauntingizni mustaqil ravishda o‘chirishingiz mumkin."
+      },
+      "status": "transcribed",
+      "source_lines": 1897,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 44,
+      "topic": "Изменение номера телефона",
+      "answers": {
+        "ru": "Изменить номер телефона в существующем аккаунте Rush невозможно. Для использования другого номера необходимо зарегистрировать новый аккаунт.",
+        "uz_lat": "Rush akkauntidagi telefon raqamini o‘zgartirib bo‘lmaydi. Boshqa raqamdan foydalanish uchun yangi akkaunt ro‘yxatdan o‘tkazish kerak."
+      },
+      "status": "transcribed",
+      "source_lines": 1959,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 45,
+      "topic": "Не получается привязать карту",
+      "answers": {
+        "ru": "Если не получается привязать банковскую карту, пожалуйста, попробуйте использовать другую карту.",
+        "uz_lat": "Agar bank kartasini ulash imkoni bo‘lmasa, iltimos, boshqa kartadan foydalanib ko‘ring."
+      },
+      "status": "transcribed",
+      "source_lines": 1967,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 46,
+      "topic": "Передача аккаунта другому человеку",
+      "answers": {
+        "ru": "Нет, передавать аккаунт Rush другому человеку нельзя. Каждый пользователь должен пользоваться собственным аккаунтом.",
+        "uz_lat": "Yo‘q, Rush akkauntini boshqa shaxsga berish mumkin emas. Har bir foydalanuvchi o‘z akkauntidan foydalanishi kerak."
+      },
+      "status": "transcribed",
+      "source_lines": 1975,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 47,
+      "topic": "Забыл завершить поездку",
+      "answers": {
+        "ru": "Если вы забыли завершить поездку, списания продолжаются до её завершения. В таком случае возврат денежных средств не предусмотрен. Пожалуйста, всегда проверяйте завершение аренды в приложении Rush.",
+        "uz_lat": "Agar safarni yakunlashni unutgan bo‘lsangiz, ijara yakunlanguncha to‘lov hisoblanishda davom etadi. Bunday holatda pul qaytarilmaydi. Iltimos, Rush ilovasida ijara yakunlanganini doimo tekshiring."
+      },
+      "status": "transcribed",
+      "source_lines": 1983,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 48,
+      "topic": "История поездок",
+      "answers": {
+        "ru": "Вы можете посмотреть историю своих поездок в приложении Rush.",
+        "uz_lat": "Safarlaringiz tarixini Rush ilovasida ko‘rishingiz mumkin."
+      },
+      "status": "transcribed",
+      "source_lines": 1991,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 49,
+      "topic": "Заряд аккумулятора",
+      "answers": {
+        "ru": "Заряд аккумулятора самоката можно посмотреть в приложении Rush.",
+        "uz_lat": "Samokat batareyasining quvvatini Rush ilovasida ko‘rishingiz mumkin."
+      },
+      "status": "transcribed",
+      "source_lines": 2106,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 50,
+      "topic": "Бронирование для другого человека",
+      "answers": {
+        "ru": "Да, можно забронировать самокат для другого человека, но начать поездку необходимо с того же телефона, с которого оформлена аренда.",
+        "uz_lat": "Ha, boshqa odam uchun samokat band qilish mumkin, ammo safarni ijaraga olish amalga oshirilgan telefon orqali boshlash kerak."
+      },
+      "status": "transcribed",
+      "source_lines": 2114,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 51,
+      "topic": "Самокат за пределами разрешённой зоны",
+      "answers": {
+        "ru": "Нет, оставлять самокат за пределами разрешённой зоны нельзя. Пожалуйста, соблюдайте зоны использования и парковки, указанные в приложении Rush.",
+        "uz_lat": "Yo‘q, samokatni ruxsat etilgan hududdan tashqarida qoldirish mumkin emas. Iltimos, Rush ilovasida ko‘rsatilgan foydalanish va to‘xtash hududlariga rioya qiling."
+      },
+      "status": "transcribed",
+      "source_lines": 2122,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 52,
+      "topic": "Грязный или неисправный самокат",
+      "answers": {
+        "ru": "Пожалуйста, отправьте в поддержку Rush номер самоката и его местоположение, чтобы сотрудники могли проверить проблему.",
+        "uz_lat": "Iltimos, Rush qo‘llab-quvvatlash xizmatiga samokat raqami va joylashuvini yuboring. Xodimlar muammoni tekshirishi mumkin."
+      },
+      "status": "transcribed",
+      "source_lines": 2130,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 53,
+      "topic": "Телефон поддержки",
+      "answers": {
+        "ru": "В Rush поддержка доступна только в письменном формате. Телефонной линии поддержки нет.",
+        "uz_lat": "Rush qo‘llab-quvvatlash xizmati faqat yozma shaklda ishlaydi. Telefon orqali qo‘llab-quvvatlash mavjud emas."
+      },
+      "status": "transcribed",
+      "source_lines": 2138,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 54,
+      "topic": "Неправильное местоположение самоката",
+      "answers": {
+        "ru": "Если местоположение самоката на карте отображается неправильно, вы можете выбрать другой доступный самокат.",
+        "uz_lat": "Agar samokatning xaritadagi joylashuvi noto‘g‘ri ko‘rsatilsa, boshqa mavjud samokatni tanlashingiz mumkin."
+      },
+      "status": "transcribed",
+      "source_lines": 2146,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 55,
+      "topic": "Использование без интернета",
+      "answers": {
+        "ru": "Нет, для использования сервиса Rush необходимо подключение к интернету.",
+        "uz_lat": "Yo‘q, Rush xizmatidan foydalanish uchun internet aloqasi zarur."
+      },
+      "status": "transcribed",
+      "source_lines": 2154,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 56,
+      "topic": "Телефон разрядился во время поездки",
+      "answers": {
+        "ru": "Если телефон разрядился во время активной поездки, пожалуйста, свяжитесь с оператором Rush с другого телефона и сообщите о ситуации.",
+        "uz_lat": "Agar safar davomida telefoningiz quvvati tugasa, iltimos, boshqa telefon orqali Rush operatoriga yozing va vaziyatni tushuntiring."
+      },
+      "status": "transcribed",
+      "source_lines": 2162,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 57,
+      "topic": "Оплата наличными",
+      "answers": {
+        "ru": "Нет, оплатить поездку наличными нельзя. Оплата осуществляется безналичным способом через Rush.",
+        "uz_lat": "Yo‘q, safar uchun naqd pul bilan to‘lash mumkin emas. To‘lov Rush orqali naqd pulsiz amalga oshiriladi."
+      },
+      "status": "transcribed",
+      "source_lines": 2170,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 58,
+      "topic": "Случайно арендовал другой самокат",
+      "answers": {
+        "ru": "Если вы случайно начали аренду другого самоката, пожалуйста, завершите поездку через приложение Rush.",
+        "uz_lat": "Agar tasodifan boshqa samokatni ijaraga olgan bo‘lsangiz, iltimos, Rush ilovasi orqali safarni yakunlang."
+      },
+      "status": "transcribed",
+      "source_lines": 2178,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 59,
+      "topic": "Езда по тротуарам",
+      "answers": {
+        "ru": "Кататься по тротуарам можно там, где это безопасно и разрешено правилами дорожного движения. Пожалуйста, будьте внимательны к пешеходам.",
+        "uz_lat": "Piyodalar yo‘laklarida xavfsiz va yo‘l harakati qoidalariga muvofiq joylarda harakatlanish mumkin. Iltimos, piyodalarga e’tiborli bo‘ling."
+      },
+      "status": "transcribed",
+      "source_lines": 2266,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 60,
+      "topic": "Езда по автомобильным дорогам",
+      "answers": {
+        "ru": "Нет, для самокатов предусмотрены специальные дорожки. Пожалуйста, используйте разрешённые маршруты.",
+        "uz_lat": "Yo‘q, samokatlar uchun maxsus yo‘laklar mavjud. Iltimos, ruxsat etilgan yo‘nalishlardan foydalaning."
+      },
+      "status": "transcribed",
+      "source_lines": 2274,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 61,
+      "topic": "Обязателен ли шлем?",
+      "answers": {
+        "ru": "По правилам сервиса Rush шлем не является обязательным. Однако для вашей безопасности рекомендуем использовать защитный шлем.",
+        "uz_lat": "Rush xizmati qoidalariga ko‘ra, dubulg‘a taqish majburiy emas. Biroq xavfsizligingiz uchun himoya dubulg‘asidan foydalanishni tavsiya qilamiz."
+      },
+      "status": "transcribed",
+      "source_lines": 2282,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 62,
+      "topic": "Использование за пределами Ташкента",
+      "answers": {
+        "ru": "Если в другом городе доступны самокаты Rush, вы можете арендовать их там. Доступность проверяйте на карте приложения. Сейчас возобновление работы планируется в Ташкенте.",
+        "uz_lat": "Agar boshqa shaharda Rush samokatlari mavjud bo‘lsa, ularni o‘sha yerda ijaraga olishingiz mumkin. Mavjudligini ilova xaritasidan tekshiring. Hozircha xizmatni qayta ishga tushirish Toshkentda rejalashtirilgan."
+      },
+      "status": "transcribed",
+      "source_lines": 2290,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 63,
+      "topic": "Не получается найти парковку",
+      "answers": {
+        "ru": "Здравствуйте! Чтобы завершить поездку, откройте карту в приложении Rush и проверьте, находитесь ли вы в разрешённой зоне парковки. Если нет — переместите самокат в ближайшую зону, отмеченную на карте, и попробуйте завершить поездку снова. Если вы уже в зоне парковки, но поездка не завершается, напишите, какое сообщение показывает приложение.",
+        "uz_lat": "Assalomu alaykum! Safarni yakunlash uchun Rush ilovasidagi xaritani ochib, ruxsat etilgan to‘xtash hududida ekaningizni tekshiring. Agar u yerda bo‘lmasangiz, samokatni xaritada ko‘rsatilgan eng yaqin hududga olib boring va safarni yana yakunlab ko‘ring. Agar hududda bo‘lsangiz-u, safar yakunlanmasa, ilovada qanday xabar chiqayotganini yozing."
+      },
+      "status": "transcribed",
+      "source_lines": 2298,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 64,
+      "topic": "Удаление банковской карты",
+      "answers": {
+        "ru": "Да, вы можете самостоятельно удалить привязанную банковскую карту через приложение Rush.",
+        "uz_lat": "Ha, Rush ilovasi orqali ulangan bank kartangizni mustaqil ravishda o‘chirishingiz mumkin."
+      },
+      "status": "transcribed",
+      "source_lines": 2306,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 65,
+      "topic": "Пополнение с чужой карты",
+      "answers": {
+        "ru": "Да, баланс Rush можно пополнить с банковской карты другого человека при наличии разрешения владельца карты.",
+        "uz_lat": "Ha, karta egasining ruxsati bilan Rush balansini boshqa shaxsning bank kartasidan to‘ldirish mumkin."
+      },
+      "status": "transcribed",
+      "source_lines": 2314,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 66,
+      "topic": "Промокод не работает",
+      "answers": {
+        "ru": "Здравствуйте! Пожалуйста, напишите, какой именно промокод вы пытаетесь использовать, чтобы мы могли проверить проблему.",
+        "uz_lat": "Assalomu alaykum! Iltimos, qaysi promokoddan foydalanmoqchi ekaningizni yozing, shunda muammoni tekshirish mumkin bo‘ladi."
+      },
+      "status": "transcribed",
+      "source_lines": 2322,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 67,
+      "topic": "Перевод баланса другому пользователю",
+      "answers": {
+        "ru": "Нет, переводить деньги с баланса одного аккаунта Rush на другой нельзя.",
+        "uz_lat": "Yo‘q, Rush balansidagi mablag‘ni bir akkauntdan boshqasiga o‘tkazish mumkin emas."
+      },
+      "status": "transcribed",
+      "source_lines": 2330,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 68,
+      "topic": "Неизвестное списание денег",
+      "answers": {
+        "ru": "Если с вашей карты списались деньги за поездку, которую вы не совершали, пожалуйста, обратитесь к оператору поддержки Rush для проверки операции.",
+        "uz_lat": "Agar kartangizdan siz amalga oshirmagan safar uchun pul yechilgan bo‘lsa, iltimos, operatsiyani tekshirish uchun Rush qo‘llab-quvvatlash operatoriga murojaat qiling."
+      },
+      "status": "transcribed",
+      "source_lines": 2338,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 69,
+      "topic": "Повторное использование промокода",
+      "answers": {
+        "ru": "Нет, один промокод нельзя использовать несколько раз.",
+        "uz_lat": "Yo‘q, bitta promokoddan bir necha marta foydalanish mumkin emas."
+      },
+      "status": "transcribed",
+      "source_lines": 2416,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 70,
+      "topic": "Пополнение баланса не отобразилось",
+      "answers": {
+        "ru": "Если вы пополнили баланс, но деньги не появились в приложении Rush, пожалуйста, подробно опишите ситуацию и отправьте скриншоты подтверждения оплаты, чтобы поддержка могла проверить проблему.",
+        "uz_lat": "Agar balansingizni to‘ldirgan bo‘lsangiz, lekin mablag‘ Rush ilovasida ko‘rinmasa, iltimos, vaziyatni batafsil tushuntiring va to‘lovni tasdiqlovchi skrinshotlarni yuboring."
+      },
+      "status": "transcribed",
+      "source_lines": 2424,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 71,
+      "topic": "Одновременное использование бонусов и промокодов",
+      "answers": {
+        "ru": "Да, в Rush можно использовать бонусы и промокоды одновременно.",
+        "uz_lat": "Ha, Rush xizmatida bonuslar va promokodlardan bir vaqtning o‘zida foydalanish mumkin."
+      },
+      "status": "transcribed",
+      "source_lines": 2432,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 72,
+      "topic": "Приложение зависает или закрывается",
+      "answers": {
+        "ru": "Если приложение Rush зависает или самостоятельно закрывается, попробуйте перезагрузить телефон.",
+        "uz_lat": "Agar Rush ilovasi qotib qolsa yoki o‘z-o‘zidan yopilsa, telefoningizni qayta ishga tushirib ko‘ring."
+      },
+      "status": "transcribed",
+      "source_lines": 2440,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 73,
+      "topic": "Один аккаунт на двух телефонах",
+      "answers": {
+        "ru": "Да, аккаунтом Rush можно пользоваться на двух телефонах.",
+        "uz_lat": "Ha, Rush akkauntidan ikkita telefonda foydalanish mumkin."
+      },
+      "status": "transcribed",
+      "source_lines": 2448,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 74,
+      "topic": "Случайное пополнение на большую сумму",
+      "answers": {
+        "ru": "К сожалению, вернуть средства, внесённые на баланс Rush, невозможно. Деньги сохраняются на балансе и могут быть использованы для будущих поездок после возобновления работы сервиса.",
+        "uz_lat": "Afsuski, Rush balansiga kiritilgan mablag‘ni qaytarib bo‘lmaydi. Pul balansda saqlanadi va xizmat qayta ishga tushgandan keyin kelgusi safarlarda ishlatilishi mumkin."
+      },
+      "status": "transcribed",
+      "source_lines": 2456,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 75,
+      "topic": "Общая сумма расходов",
+      "answers": {
+        "ru": "Нет, общая сумма расходов на все поездки в приложении Rush не отображается. Вы можете просматривать историю отдельных поездок.",
+        "uz_lat": "Yo‘q, Rush ilovasida barcha safarlar uchun umumiy xarajatlar summasi ko‘rsatilmaydi. Alohida safarlar tarixini ko‘rishingiz mumkin."
+      },
+      "status": "transcribed",
+      "source_lines": 2464,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 76,
+      "topic": "Самокат издаёт необычные звуки",
+      "answers": {
+        "ru": "Если самокат издаёт необычные звуки, пожалуйста, прекратите его использование и обратитесь в поддержку Rush. Укажите номер самоката и его местоположение.",
+        "uz_lat": "Agar samokat noodatiy tovushlar chiqarsa, iltimos, undan foydalanishni to‘xtating va Rush qo‘llab-quvvatlash xizmatiga murojaat qiling. Samokat raqami va joylashuvini ko‘rsating."
+      },
+      "status": "transcribed",
+      "source_lines": 2472,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 77,
+      "topic": "Завершение поездки без GPS",
+      "answers": {
+        "ru": "Да, поездку можно завершить, даже если GPS на телефоне отключён. Если возникнут сложности с завершением аренды, обратитесь к оператору поддержки.",
+        "uz_lat": "Ha, telefonda GPS o‘chirilgan bo‘lsa ham safarni yakunlash mumkin. Agar ijarani yakunlashda muammo yuzaga kelsa, qo‘llab-quvvatlash operatoriga murojaat qiling."
+      },
+      "status": "transcribed",
+      "source_lines": 2480,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 78,
+      "topic": "Несогласие со стоимостью поездки",
+      "answers": {
+        "ru": "Если вы не согласны со стоимостью поездки, вы можете обратиться в поддержку Rush для уточнения начислений. Возврат средств по данному обращению не предусмотрен.",
+        "uz_lat": "Agar safar narxiga rozi bo‘lmasangiz, hisoblangan to‘lovni aniqlashtirish uchun Rush qo‘llab-quvvatlash xizmatiga murojaat qilishingiz mumkin. Ushbu holatda mablag‘ qaytarilmaydi."
+      },
+      "status": "transcribed",
+      "source_lines": 2488,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 79,
+      "topic": "Оплата поездки бонусами",
+      "answers": {
+        "ru": "Да, поездку Rush можно полностью оплатить бонусами без использования банковской карты.",
+        "uz_lat": "Ha, Rush safarini bank kartasidan foydalanmasdan, to‘liq bonuslar bilan to‘lash mumkin."
+      },
+      "status": "transcribed",
+      "source_lines": 2564,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 80,
+      "topic": "Срок действия бонусов",
+      "answers": {
+        "ru": "Да, бонусы Rush имеют ограниченный срок действия. Точный срок зависит от условий начисления бонусов.",
+        "uz_lat": "Ha, Rush bonuslarining amal qilish muddati cheklangan. Aniq muddat bonus berilish shartlariga bog‘liq."
+      },
+      "status": "transcribed",
+      "source_lines": 2572,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 81,
+      "topic": "Бонус за акцию не начислен",
+      "answers": {
+        "ru": "Если вам не начислили обещанный бонус, пожалуйста, обратитесь в поддержку Rush для проверки.",
+        "uz_lat": "Agar va’da qilingan bonus hisobingizga tushmagan bo‘lsa, iltimos, tekshirish uchun Rush qo‘llab-quvvatlash xizmatiga murojaat qiling."
+      },
+      "status": "transcribed",
+      "source_lines": 2580,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 82,
+      "topic": "Возврат неиспользованных минут",
+      "answers": {
+        "ru": "Нет, возврат средств за неиспользованные минуты 30-минутного пакета не предусмотрен. Минуты можно использовать в течение 24 часов с момента покупки пакета.",
+        "uz_lat": "Yo‘q, 30 daqiqalik paketning ishlatilmagan daqiqalari uchun pul qaytarilmaydi. Daqiqalardan paket sotib olingan vaqtdan boshlab 24 soat davomida foydalanish mumkin."
+      },
+      "status": "transcribed",
+      "source_lines": 2588,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 83,
+      "topic": "Покупка нескольких пакетов",
+      "answers": {
+        "ru": "Да, вы можете приобрести несколько пакетов по 30 минут.",
+        "uz_lat": "Ha, bir nechta 30 daqiqalik paket sotib olishingiz mumkin."
+      },
+      "status": "transcribed",
+      "source_lines": 2596,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 84,
+      "topic": "Смена телефона",
+      "answers": {
+        "ru": "Да, при смене телефона баланс Rush сохраняется, если вы входите в тот же аккаунт.",
+        "uz_lat": "Ha, telefonni almashtirsangiz ham, o‘sha Rush akkauntiga kirsangiz, balansingiz saqlanadi."
+      },
+      "status": "transcribed",
+      "source_lines": 2604,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 85,
+      "topic": "Иностранный номер телефона",
+      "answers": {
+        "ru": "Нет, зарегистрироваться в Rush с иностранным номером телефона нельзя.",
+        "uz_lat": "Yo‘q, xorijiy telefon raqami bilan Rush xizmatida ro‘yxatdan o‘tish mumkin emas."
+      },
+      "status": "transcribed",
+      "source_lines": 2612,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 86,
+      "topic": "Чужая поездка в истории",
+      "answers": {
+        "ru": "Если в истории вашего аккаунта отображается поездка, которую вы не совершали, пожалуйста, обратитесь в поддержку Rush для проверки.",
+        "uz_lat": "Agar akkauntingiz tarixida siz amalga oshirmagan safar ko‘rinsa, iltimos, tekshirish uchun Rush qo‘llab-quvvatlash xizmatiga murojaat qiling."
+      },
+      "status": "transcribed",
+      "source_lines": 2620,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 87,
+      "topic": "Завершение одной из нескольких поездок",
+      "answers": {
+        "ru": "Да, вы можете завершить аренду одного самоката, продолжая использовать другой самокат с того же аккаунта.",
+        "uz_lat": "Ha, bitta akkaunt orqali bir samokat ijarasini yakunlab, boshqa samokatdan foydalanishni davom ettirishingiz mumkin."
+      },
+      "status": "transcribed",
+      "source_lines": 2628,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 88,
+      "topic": "Удаление истории поездок",
+      "answers": {
+        "ru": "Нет, самостоятельно удалить историю поездок в Rush невозможно.",
+        "uz_lat": "Yo‘q, Rush ilovasida safarlar tarixini mustaqil ravishda o‘chirib bo‘lmaydi."
+      },
+      "status": "transcribed",
+      "source_lines": 2636,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 89,
+      "topic": "Бонус за приглашение друга",
+      "answers": {
+        "ru": "Пока бонусы за приглашение друзей в Rush не предусмотрены.",
+        "uz_lat": "Hozircha Rush xizmatida do‘stlarni taklif qilish uchun bonuslar mavjud emas."
+      },
+      "status": "transcribed",
+      "source_lines": 2725,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 90,
+      "topic": "Восстановление удалённого аккаунта",
+      "answers": {
+        "ru": "Нет, восстановить удалённый аккаунт Rush невозможно.",
+        "uz_lat": "Yo‘q, o‘chirilgan Rush akkauntini tiklab bo‘lmaydi."
+      },
+      "status": "transcribed",
+      "source_lines": 2733,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 91,
+      "topic": "Android и iPhone",
+      "answers": {
+        "ru": "Да, приложением Rush можно пользоваться как на Android, так и на iPhone.",
+        "uz_lat": "Ha, Rush ilovasidan Android va iPhone telefonlarida foydalanish mumkin."
+      },
+      "status": "transcribed",
+      "source_lines": 2741,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 92,
+      "topic": "Самокаты не отображаются на карте",
+      "answers": {
+        "ru": "Здравствуйте! Подскажите, пожалуйста, в каком городе или районе вы находитесь и что отображается на карте в приложении Rush.",
+        "uz_lat": "Assalomu alaykum! Iltimos, qaysi shahar yoki tumanda ekaningizni va Rush ilovasi xaritasida nimalar ko‘rinayotganini yozing."
+      },
+      "status": "transcribed",
+      "source_lines": 2749,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 93,
+      "topic": "Стоимость поездки заранее",
+      "answers": {
+        "ru": "Нет, точную итоговую стоимость поездки заранее посмотреть нельзя. Она зависит от продолжительности аренды и выбранного тарифа.",
+        "uz_lat": "Yo‘q, safarning yakuniy narxini oldindan aniq ko‘rib bo‘lmaydi. Narx ijara davomiyligi va tanlangan tarifga bog‘liq."
+      },
+      "status": "transcribed",
+      "source_lines": 2757,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 94,
+      "topic": "Плата за разблокировку",
+      "answers": {
+        "ru": "На данный момент дополнительная плата за разблокировку самоката Rush не предусмотрена.",
+        "uz_lat": "Hozircha Rush samokatini qulfdan chiqarish uchun qo‘shimcha to‘lov mavjud emas."
+      },
+      "status": "transcribed",
+      "source_lines": 2765,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 95,
+      "topic": "Завершение поездки в красной зоне",
+      "answers": {
+        "ru": "Нет, завершить поездку в красной зоне нельзя. Пожалуйста, переместитесь в разрешённую зону парковки, указанную на карте Rush.",
+        "uz_lat": "Yo‘q, qizil hududda safarni yakunlab bo‘lmaydi. Iltimos, Rush xaritasida ko‘rsatilgan ruxsat etilgan to‘xtash joyiga o‘ting."
+      },
+      "status": "transcribed",
+      "source_lines": 2773,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 96,
+      "topic": "Самокат повредил другой человек",
+      "answers": {
+        "ru": "Если во время вашей аренды самокат был повреждён другим человеком, пожалуйста, сообщите об этом в поддержку Rush и опишите ситуацию.",
+        "uz_lat": "Agar ijara davomida samokat boshqa shaxs tomonidan shikastlangan bo‘lsa, iltimos, Rush qo‘llab-quvvatlash xizmatiga xabar bering va vaziyatni tushuntiring."
+      },
+      "status": "transcribed",
+      "source_lines": 2781,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 97,
+      "topic": "Компенсация за неисправность",
+      "answers": {
+        "ru": "Условия компенсации за техническую неисправность самоката пока не уточнены. Для рассмотрения конкретной ситуации обратитесь к оператору Rush.",
+        "uz_lat": "Samokatning texnik nosozligi uchun kompensatsiya shartlari hozircha aniqlashtirilmagan. Vaziyatni ko‘rib chiqish uchun Rush operatoriga murojaat qiling."
+      },
+      "status": "requires_review",
+      "source_lines": 2789,
+      "notes": "Условия компенсации пока не подтверждены.",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 98,
+      "topic": "Сотрудничество и реклама",
+      "answers": {
+        "ru": "Спасибо за интерес к сотрудничеству с Rush! Пожалуйста, обратитесь к оператору поддержки и расскажите о своём предложении.",
+        "uz_lat": "Rush bilan hamkorlikka qiziqishingiz uchun rahmat! Iltimos, qo‘llab-quvvatlash operatoriga murojaat qilib, taklifingiz haqida ma’lumot bering."
+      },
+      "status": "transcribed",
+      "source_lines": 2797,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 99,
+      "topic": "Аренда на целый день",
+      "answers": {
+        "ru": "Да, вы можете арендовать самокат Rush на целый день. Оплата рассчитывается согласно действующему тарифу.",
+        "uz_lat": "Ha, Rush samokatini butun kunga ijaraga olishingiz mumkin. To‘lov amaldagi tarif bo‘yicha hisoblanadi."
+      },
+      "status": "transcribed",
+      "source_lines": 2883,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 100,
+      "topic": "Недельная или месячная подписка",
+      "answers": {
+        "ru": "На данный момент в Rush нет недельной или месячной подписки.",
+        "uz_lat": "Hozircha Rush xizmatida haftalik yoki oylik obuna mavjud emas."
+      },
+      "status": "transcribed",
+      "source_lines": 2891,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 101,
+      "topic": "Ошибка при завершении поездки",
+      "answers": {
+        "ru": "Если приложение не позволяет завершить поездку, пожалуйста, сразу обратитесь к оператору поддержки Rush.",
+        "uz_lat": "Agar ilova safarni yakunlashga imkon bermasa, iltimos, darhol Rush qo‘llab-quvvatlash operatoriga murojaat qiling."
+      },
+      "status": "transcribed",
+      "source_lines": 2899,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 102,
+      "topic": "Использование во время снегопада",
+      "answers": {
+        "ru": "Использование самоката во время снегопада разрешено, но необходимо соблюдать особую осторожность. Если дорога скользкая или небезопасная, не начинайте поездку.",
+        "uz_lat": "Qor yog‘ayotgan paytda samokatdan foydalanishga ruxsat beriladi, ammo juda ehtiyot bo‘lish kerak. Yo‘l sirpanchiq yoki xavfli bo‘lsa, safarni boshlamang."
+      },
+      "status": "transcribed",
+      "source_lines": 2907,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 103,
+      "topic": "Брошенный или упавший самокат",
+      "answers": {
+        "ru": "Если вы обнаружили упавший или брошенный самокат Rush, пожалуйста, сообщите об этом в поддержку, указав его местоположение.",
+        "uz_lat": "Agar yiqilgan yoki tashlab ketilgan Rush samokatini ko‘rsangiz, iltimos, uning joylashuvini ko‘rsatib, qo‘llab-quvvatlash xizmatiga xabar bering."
+      },
+      "status": "transcribed",
+      "source_lines": 2915,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 104,
+      "topic": "Нулевой баланс и привязанная карта",
+      "answers": {
+        "ru": "Здравствуйте! Уточните, пожалуйста, на каком шаге приложение показывает ошибку при нулевом балансе и привязанной карте. Пришлите текст ошибки без реквизитов карты.",
+        "uz_lat": "Assalomu alaykum! Iltimos, balansingiz nol bo‘lganda va karta ulanganida ilova qaysi bosqichda xato ko‘rsatayotganini ayting. Karta rekvizitlarini yubormasdan, xato matnini jo‘nating."
+      },
+      "status": "needs_clarification_no_template",
+      "source_lines": 2923,
+      "notes": "Пользователь не подтвердил правило о нулевом балансе и привязанной карте; готового шаблона нет. Добавлено уточнение на трёх языках для оператора.",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 105,
+      "topic": "Потеря доступа к номеру телефона",
+      "answers": {
+        "ru": "Порядок восстановления доступа к аккаунту при потере номера телефона пока уточняется. Рекомендуем обратиться к оператору Rush.",
+        "uz_lat": "Telefon raqamiga kirish imkoniyati yo‘qolganda akkauntga kirishni tiklash tartibi hozircha aniqlashtirilmoqda. Rush operatoriga murojaat qilishni tavsiya qilamiz."
+      },
+      "status": "requires_review",
+      "source_lines": 2927,
+      "notes": "Процедура восстановления доступа при потере номера не подтверждена.",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 106,
+      "topic": "Неправильный уровень заряда",
+      "answers": {
+        "ru": "Если приложение неправильно показывает заряд аккумулятора самоката, пожалуйста, обратитесь в поддержку Rush.",
+        "uz_lat": "Agar ilovada samokat batareyasining quvvati noto‘g‘ri ko‘rsatilsa, iltimos, Rush qo‘llab-quvvatlash xizmatiga murojaat qiling."
+      },
+      "status": "transcribed",
+      "source_lines": 2935,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 107,
+      "topic": "Один промокод на разных аккаунтах",
+      "answers": {
+        "ru": "Да, один и тот же промокод можно использовать на разных аккаунтах Rush, если он соответствует условиям акции.",
+        "uz_lat": "Ha, bir xil promokoddan turli Rush akkauntlarida aksiya shartlariga muvofiq foydalanish mumkin."
+      },
+      "status": "transcribed",
+      "source_lines": 2943,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 108,
+      "topic": "Жалоба на оператора",
+      "answers": {
+        "ru": "Если вы хотите оставить жалобу на работу оператора поддержки Rush, пожалуйста, напишите об этом прямо в чате и подробно опишите ситуацию.",
+        "uz_lat": "Agar Rush qo‘llab-quvvatlash operatorining ishidan shikoyat qilmoqchi bo‘lsangiz, iltimos, shu chatning o‘zida vaziyatni batafsil yozing."
+      },
+      "status": "transcribed",
+      "source_lines": 2951,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 109,
+      "topic": "Изменение способа оплаты во время поездки",
+      "answers": {
+        "ru": "Нет, изменить способ оплаты во время активной поездки нельзя.",
+        "uz_lat": "Yo‘q, faol safar davomida to‘lov usulini o‘zgartirib bo‘lmaydi."
+      },
+      "status": "transcribed",
+      "source_lines": 3035,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 110,
+      "topic": "Скидка на день рождения",
+      "answers": {
+        "ru": "На данный момент скидка на поездку в день рождения не предусмотрена.",
+        "uz_lat": "Hozircha tug‘ilgan kun munosabati bilan safar uchun chegirma mavjud emas."
+      },
+      "status": "transcribed",
+      "source_lines": 3043,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 111,
+      "topic": "Штраф за повреждение самоката",
+      "answers": {
+        "ru": "Информация о штрафах за повреждение самоката пока уточняется. Для рассмотрения конкретной ситуации обратитесь к оператору Rush.",
+        "uz_lat": "Samokatga zarar yetkazish uchun jarimalar haqidagi ma’lumot hozircha aniqlashtirilmoqda. Aniq holat bo‘yicha Rush operatoriga murojaat qiling."
+      },
+      "status": "requires_review",
+      "source_lines": 3051,
+      "notes": "Правило о штрафах за повреждение не известно; шаблон содержит только направление к оператору.",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 112,
+      "topic": "Потеря телефона во время аренды",
+      "answers": {
+        "ru": "Если вы потеряли телефон во время активной аренды, рекомендуем связаться с поддержкой Rush с другого устройства, чтобы решить вопрос с незавершённой поездкой.",
+        "uz_lat": "Agar faol ijara davomida telefoningizni yo‘qotgan bo‘lsangiz, yakunlanmagan safar masalasini hal qilish uchun boshqa qurilmadan Rush qo‘llab-quvvatlash xizmatiga murojaat qilishni tavsiya qilamiz."
+      },
+      "status": "requires_review",
+      "source_lines": 3059,
+      "notes": "Пользователь не утвердил конкретную процедуру; текст был предложен ассистентом на основе другого правила.",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 113,
+      "topic": "Оплата чужой банковской картой",
+      "answers": {
+        "ru": "Да, можно использовать банковскую карту другого человека с разрешения её владельца.",
+        "uz_lat": "Ha, karta egasining ruxsati bilan boshqa shaxsning bank kartasidan foydalanish mumkin."
+      },
+      "status": "transcribed",
+      "source_lines": 3067,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 114,
+      "topic": "Покупка пакета за бонусы",
+      "answers": {
+        "ru": "Здравствуйте! Уточните, пожалуйста, какой пакет хотите купить за бонусы и что показывает приложение на экране оплаты.",
+        "uz_lat": "Assalomu alaykum! Iltimos, bonuslar evaziga qaysi paketni olmoqchi ekaningizni va ilova to‘lov ekranida nimani ko‘rsatayotganini ayting."
+      },
+      "status": "needs_clarification_no_template",
+      "source_lines": 3075,
+      "notes": "Правило покупки пакета за бонусы неизвестно; готового шаблона нет. Добавлено уточнение на трёх языках для оператора.",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 115,
+      "topic": "Восстановление завершённой поездки",
+      "answers": {
+        "ru": "Нет, восстановить уже завершённую поездку нельзя. Чтобы продолжить пользоваться самокатом, необходимо начать новую аренду.",
+        "uz_lat": "Yo‘q, yakunlangan safarni tiklab bo‘lmaydi. Samokatdan foydalanishni davom ettirish uchun yangi ijarani boshlash kerak."
+      },
+      "status": "transcribed",
+      "source_lines": 3079,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 116,
+      "topic": "Не работает кнопка газа",
+      "answers": {
+        "ru": "Если самокат не реагирует на кнопку газа после начала поездки, пожалуйста, прекратите его использование и обратитесь в поддержку Rush.",
+        "uz_lat": "Agar safar boshlanganidan keyin samokat gaz tugmasiga javob bermasa, iltimos, undan foydalanishni to‘xtating va Rush qo‘llab-quvvatlash xizmatiga murojaat qiling."
+      },
+      "status": "transcribed",
+      "source_lines": 3087,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 117,
+      "topic": "Бронирование нескольких самокатов",
+      "answers": {
+        "ru": "Да, в Rush можно забронировать несколько самокатов одновременно.",
+        "uz_lat": "Ha, Rush xizmatida bir vaqtning o‘zida bir nechta samokatni band qilish mumkin."
+      },
+      "status": "transcribed",
+      "source_lines": 3095,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    },
+    {
+      "number": 118,
+      "topic": "Адрес офиса Rush",
+      "answers": {
+        "ru": "Чтобы узнать официальный адрес офиса Rush, пожалуйста, обратитесь к оператору поддержки.",
+        "uz_lat": "Rush ofisining rasmiy manzilini bilish uchun, iltimos, qo‘llab-quvvatlash operatoriga murojaat qiling."
+      },
+      "status": "transcribed",
+      "source_lines": 3103,
+      "notes": "",
+      "approved_for_automatic_sending": false
+    }
+  ]
+}

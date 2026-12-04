@@ -1,0 +1,24 @@
+# Only explicitly selected release files are tracked.
+*
+!/.gitignore
+!/Check OpenAI.cmd
+!/Choose Rush Status.cmd
+!/Choose Shift.cmd
+!/README.md
+!/Replace OpenAI Key.cmd
+!/Save Rush Keys.cmd
+!/Setup Rush AI.cmd
+!/Start Rush AI LIVE.cmd
+!/Start Rush AI Preview.cmd
+!/requirements.txt
+!/rush_118_original_templates.json
+!/rush_118_templates_final_review.json
+!/rush_agent_v10_115.py
+!/rush_api_check.py
+!/rush_check_connection.py
+!/rush_choose_status.py
+!/rush_knowledge_verified.json
+!/rush_save_keys.py
+!/rush_service_status_3_review.json
+!/rush_start.py
+!/rush_verified_tariffs_v10_13.json
