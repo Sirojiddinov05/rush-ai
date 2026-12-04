@@ -22,3 +22,5 @@
 !/rush_service_status_3_review.json
 !/rush_start.py
 !/rush_verified_tariffs_v10_13.json
+!/Setup Telegram.cmd
+!/rush_telegram_setup.py

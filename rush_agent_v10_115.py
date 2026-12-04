@@ -5030,21 +5030,20 @@ def v1018_save_map(operators,path=None):
 
 
 def v1018_configured_token():
-    for name in ('RUSH_TG_BOT_TOKEN', 'TELEGRAM_BOT_TOKEN'):
-        if token := os.getenv(name, '').strip():
-            return token
+    names = ('RUSH_TG_BOT_TOKEN', 'TELEGRAM_BOT_TOKEN')
     try:
         import keyring
         from keyring.errors import KeyringError
     except ImportError:
-        return ''
-    try:
-        for name in ('RUSH_TG_BOT_TOKEN', 'TELEGRAM_BOT_TOKEN'):
-            if token := (keyring.get_password('RushAI', name) or '').strip():
-                return token
-    except KeyringError:
-        return ''
-    return ''
+        keyring = None
+    if keyring is not None:
+        try:
+            for name in names:
+                if token := (keyring.get_password('RushAI', name) or '').strip():
+                    return token
+        except KeyringError:
+            pass
+    return next((value for name in names if (value := os.getenv(name, '').strip())), '')
 
 
 def v1018_token():
@@ -5062,9 +5061,9 @@ class TelegramRejected(RuntimeError):
         self.retry_after = max(60, retry_after) if type(retry_after) is int else 60
 
 
-def v1018_telegram(method,params=None,timeout=V1018_TG_TIMEOUT):
+def v1018_telegram(method,params=None,timeout=V1018_TG_TIMEOUT, *, candidate_token=None):
     # All Telegram API calls use POST. Never print the token or full HTTP error.
-    token=v1018_token()
+    token=candidate_token or v1018_token()
     url='https://api.telegram.org/bot'+token+'/'+method
     req=Request(url,data=urlencode(params or {}).encode('utf-8'),method='POST',
                 headers={'Content-Type':'application/x-www-form-urlencoded'})
