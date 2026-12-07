@@ -259,7 +259,7 @@ def ask(client, instructions, data, max_tokens=350, *, effort='none'):
     ticket = f'{turn[0][:8]} | ' if turn else ''
     print(f'[{rush_request_clock()} Ташкент] {ticket}OpenAI: отправляю запрос №{USAGE["calls"]}', flush=True)
     res=client.responses.create(model=MODEL,instructions=instructions,
-        input=json.dumps(scrub_payload(data),ensure_ascii=False),max_output_tokens=max_tokens,reasoning={'effort':effort},store=False)
+        input=json.dumps(scrub_payload(data),ensure_ascii=False,separators=(',', ':')),max_output_tokens=max_tokens,reasoning={'effort':effort},store=False)
     if MODE_ARG in ('rush-live', 'ai-draft', 'ai-send-test'):
         rush_live_record(res)
     usage=getattr(res,'usage',None)
@@ -7217,6 +7217,10 @@ def rush_model_turn(client, snapshot, start, entries):
     short = rush_short_options(question, entries, history) if len(turn) == 1 else None
     if short:
         language, answer = short
+        # With a single exact match and no earlier conversation, there is no
+        # prior issue or language preference to reconcile with the approved reply.
+        if not history:
+            return {'draft': answer, 'language': language}, None
         decision = ask(client,
             'Проверь готовый ответ на последнее сообщение с учётом истории. Верни OK, только '
             'если ответ полностью подходит. Узбекская латиница верна и для узбекского вопроса кириллицей. Для личной проблемы, смены языка, '
@@ -7833,7 +7837,6 @@ def rush_live_main(client, credentials, *, ai_preview=False, ai_live=False):
     previews = {}
     tracked = {}
     last_visit = {}
-    discovered = set()
     print(f'Rush AI Live v10.115 | новые тикеты с {cutoff:%H:%M} по Ташкенту | Ctrl+C')
     if ai_preview:
         print('AI PREVIEW: только черновики. Отправка и смена статусов отключены.')
@@ -7896,7 +7899,6 @@ def rush_live_main(client, credentials, *, ai_preview=False, ai_live=False):
                         uid = url.rsplit('/', 1)[-1]
                         if not rush_human_locked(db, uid):
                             tracked.setdefault(uid, (url, rush_row_key(row)))
-                            discovered.add(uid)
                 known_keys = {key for _, key in tracked.values()}
                 eligible = eligible + [r for r in owned if not r.get('ticket_link') and rush_row_key(r) not in known_keys]
                 fresh_ids = set()
@@ -7914,7 +7916,7 @@ def rush_live_main(client, credentials, *, ai_preview=False, ai_live=False):
                         continue
                     if not listed_url and db.execute('SELECT 1 FROM custody.human_tickets WHERE row_key=?', (key,)).fetchone():
                         continue
-                    if listed_url and listed_url.rsplit('/', 1)[-1] in discovered:
+                    if listed_url and listed_url.rsplit('/', 1)[-1] in tracked:
                         continue
                     try:
                         if listed_url:
@@ -7927,12 +7929,11 @@ def rush_live_main(client, credentials, *, ai_preview=False, ai_live=False):
                         if not url or (listed_url and url != listed_url):
                             continue
                         uid = url.rsplit('/', 1)[-1]
-                        if uid in discovered:
+                        if uid in tracked:
                             continue
                         if not listed_url and not rush_live_same_created(page, candidate['created']):
                             print(uid[:8], '| дата создания не подтверждена.')
                             continue
-                        discovered.add(uid)
                         tracked[uid] = (url, key)
                         fresh_ids.add(uid)
                         print(uid[:8], '| новый тикет открыт.')
@@ -7940,7 +7941,6 @@ def rush_live_main(client, credentials, *, ai_preview=False, ai_live=False):
                                                     row_key=key, ai_preview=ai_preview, ai_live=ai_live)
                         if outcome in ('closed', 'human'):
                             tracked.pop(uid, None)
-                            discovered.discard(uid)
                             previews.pop(uid, None)
                     except Exception as exc:
                         if page.is_closed() or isinstance(exc, sqlite3.Error):
@@ -7948,7 +7948,7 @@ def rush_live_main(client, credentials, *, ai_preview=False, ai_live=False):
                         print('Rush: ошибка при открытии нового тикета:', type(exc).__name__)
                     finally:
                         list_ready = rush_live_reload_list(page, credentials, auth)
-                # Revisit only tickets discovered since this launch, as in v10.50.
+                # Revisit tracked conversations, including active tickets recovered on startup.
                 checked = 0
                 for uid, (url, key) in sorted(tracked.items(), key=lambda item: last_visit.get(item[0], 0)):
                     if checked >= 4:
@@ -7997,7 +7997,6 @@ def rush_live_main(client, credentials, *, ai_preview=False, ai_live=False):
                                                     row_key=key, ai_preview=ai_preview, ai_live=ai_live)
                         if outcome in ('closed', 'human'):
                             tracked.pop(uid, None)
-                            discovered.discard(uid)
                             previews.pop(uid, None)
                     except Exception as exc:
                         if page.is_closed() or isinstance(exc, sqlite3.Error):
