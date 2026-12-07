@@ -294,7 +294,7 @@ def detect_script(question, suggested):
 def language_text(text):
     text=re.sub(r'\[[^\]\n]{1,50}\]',' ',text)
     text=re.sub(r'https?://\S+',' ',text)
-    text=re.sub(r'(?i)\b(?:rush|startrush|starteush|telegram|instagram|whatsapp|facebook|youtube|email|qr|gps|sms|ok)\b',' ',text)
+    text=re.sub(r'(?i)\b(?:rush|rushnew|starteush|telegram|instagram|whatsapp|facebook|youtube|email|qr|gps|sms|ok)\b',' ',text)
     return text
 
 def relevant_examples(question):
@@ -3758,7 +3758,7 @@ def selftest():
     r=local('Здравствуйте самокат не выключается, показывает долг');check('russian urgent',r['route']=='URGENT' and 'Начисления' in r['draft'])
     r=local('Самокат не работает, я уже пополнил деньги\n[photo]\n[unsupported]');check('topup attachment',r['route']=='HUMAN_REVIEW' and r['attachment_unread'] and 'пополнению' in r['draft'])
     r=local('После поездки долг и промокод не сработал');check('debt + promo',r['route']=='HUMAN_REVIEW' and 'задолженности' in r['draft'] and 'промокод' in r['draft'])
-    q='а так когда расширять карту будете?\nа промокод STARTRUSH сколько работает?';check('promo validity not payment dispute',not risk_flags(q,'customer: '+q)['money'] and local(q) is None)
+    q='а так когда расширять карту будете?\nа промокод RUSHNEW сколько работает?';check('promo validity not payment dispute',not risk_flags(q,'customer: '+q)['money'] and local(q) is None)
     check('question is not acknowledgment',not acknowledgment('Ок?'))
     check('operator not customer',not risk_flags('Когда запуск?','operator: Оплата по карте\ncustomer: Когда запуск?')['money'])
     for q in ('Оккк','Hop','Спасибо','Xo‘p'):
@@ -3766,7 +3766,7 @@ def selftest():
     r=local('да','customer: списали деньги\noperator: Уточнили дату?\ncustomer: да');check('yes after finance',r['route']=='HUMAN_REVIEW' and not r['draft'])
     r=local('да','customer: не могу завершить поездку\noperator: Активна?\ncustomer: да');check('yes after urgent',r['route']=='URGENT' and bool(r['draft']))
     check('russian script overrides wrong label',detect_script('Так в чем проблема можете скинуть в Telegram или нет','uz_lat')=='ru')
-    check('accept named Latin terms',script_ok('Извините за ожидание. Условия STARTRUSH и ссылка на Telegram пока не подтверждены.','ru'))
+    check('accept named Latin terms',script_ok('Извините за ожидание. Условия RUSHNEW и ссылка на Telegram пока не подтверждены.','ru'))
     check('reject wrong script',not script_ok('Assalomu alaykum! Sizga yordam kerakmi?','ru'))
     check('uzbek cyrillic',simple_language('Самокатни ўчира олмаяпман')=='uz_cyr')
     check('unread photo',local('[photo]\n[unsupported]')['human_review_required'])
@@ -3809,10 +3809,10 @@ def selftest():
     orig=(ask,RULES,BY_ID,relevant_examples)
     try:
         RULES=[{'id':'promo','question':'Условия промокода','answer_ru':'Срок не подтверждён','route':'normal'}];BY_ID={'promo':RULES[0]}
-        fake=iter(['{"language":"uz_lat","ids":["promo"],"needs_info":false}', 'Assalomu alaykum!', 'Извините за ожидание. Срок STARTRUSH пока не подтверждён.', '{"ok":true,"issues":[],"fix":""}'])
+        fake=iter(['{"language":"uz_lat","ids":["promo"],"needs_info":false}', 'Assalomu alaykum!', 'Извините за ожидание. Срок RUSHNEW пока не подтверждён.', '{"ok":true,"issues":[],"fix":""}'])
         ask=lambda *args,**kw:next(fake)
         relevant_examples=lambda q:[]
-        r=classify_and_draft(None,'Сколько действует STARTRUSH промокод?','customer: Сколько действует STARTRUSH промокод?')
+        r=classify_and_draft(None,'Сколько действует RUSHNEW промокод?','customer: Сколько действует RUSHNEW промокод?')
         check('mock retry and language',r['language']=='ru' and r['quality']=='passed' and r['route']=='AUTO_ANSWER')
     finally:ask,RULES,BY_ID,relevant_examples=orig
     # Verify NO_REPLY is not saved as a ready draft or a manual queue item.
@@ -6391,9 +6391,9 @@ def rush_live_approved_answer(question, example):
 
 
 def rush_live_ai_reply(client, question, history, entries, *, selected=None, approved_example=None):
-    if re.search(r'\bstartrush\b', norm_text(question)) and re.search(
+    if re.search(r'\brushnew\b', norm_text(question)) and re.search(
             r'сколько|суолько|срок|действ|работа|qachon|muddat|qancha|ишла', norm_text(question)):
-        return {}, 'Срок действия промокода STARTRUSH не подтверждён в базе'
+        return {}, 'Срок действия промокода RUSHNEW не подтверждён в базе'
     if template118_individual_not_moving(question):
         return {}, 'Шаблон №10 найден. Самокат не едет, возможна неисправность — нужен оператор.'
     selected = selected or rush_live_obvious_topic(question)
@@ -6697,17 +6697,17 @@ def rush_common_support_reply(question, history=""):
             }[language]
 
     if re.fullmatch(r'(?:спасибо[, ]+)?а (?:какой|что за) промо(?:код)?|(?:какой|что за) промокод для нов(?:ичков|ых пользователей)|'
-                    r'(?:как (?:ввести|применить|использовать) (?:промокод )?startrush|(?:что дает|как работает) (?:промокод )?startrush)'
+                    r'(?:как (?:ввести|применить|использовать) (?:промокод )?rushnew|(?:что дает|как работает) (?:промокод )?rushnew)'
                     r"|(?:yangi foydalanuvchilar uchun )?qaysi promokod(?: bor)?|янги фойдаланувчилар учун [қк]айси промокод"
                     r"|qanday (?:tekin(?:ga)? |bepul )?promokod bilan (?:uch|yur)sak bo'?ladi"
                     r"|[қк]андай (?:текин(?:га)? |бепул )?промокод билан (?:уч|юр)сак б[ўу]лади", text):
         entries = RULES or json.loads((ROOT / 'rush_knowledge_verified.json').read_text(encoding='utf-8'))['entries']
-        entry = next((row for row in entries if row['id'] == 'startrush'), None)
+        entry = next((row for row in entries if row['id'] == 'rushnew'), None)
         if entry and entry.get('route') == 'normal':
             action = {
-                'ru': 'Если вы новый пользователь, введите startrush в поле для промокода в приложении Rush.',
-                'uz_lat': 'Yangi foydalanuvchi bo‘lsangiz, Rush ilovasidagi promokod maydoniga startrush kodini kiriting.',
-                'uz_cyr': 'Янги фойдаланувчи бўлсангиз, Rush иловасидаги промокод майдонига startrush кодини киритинг.',
+                'ru': 'Если вы новый пользователь, введите RUSHNEW в поле для промокода в приложении Rush.',
+                'uz_lat': 'Yangi foydalanuvchi bo‘lsangiz, Rush ilovasidagi promokod maydoniga RUSHNEW kodini kiriting.',
+                'uz_cyr': 'Янги фойдаланувчи бўлсангиз, Rush иловасидаги промокод майдонига rushnew кодини киритинг.',
             }
             answer = entry['answers'].get(language)
             if answer:
@@ -6784,8 +6784,8 @@ def rush_live_local_reply(question, history):
         return 'На полном заряде самокат может ехать примерно 4 часа. Точный пробег в километрах не подтверждён.'
     if re.fullmatch(r'сколько едет самокат|самокат сколько едет', text):
         return 'Вы спрашиваете о скорости или о запасе хода? Максимальная скорость по правилам дорожного движения — 20 км/ч, а полного заряда хватает примерно на 4 часа.'
-    if re.fullmatch(r'(?:мне )?не (?:дали|начислили) (?:25(?: ?000| тыс(?:яч)?)? бонус(?:ов|а)?|бонус 25(?: ?000)?)(?:[.?!, ]+что делать)?|промокод', text):
-        return ('Промокод startrush даёт новым пользователям 25 000 сум на баланс Rush. '
+    if re.fullmatch(r'(?:мне )?не (?:дали|начислили) (?:(?:10|25)(?: ?000| тыс(?:яч)?)? бонус(?:ов|а)?|бонус (?:10|25)(?: ?000)?)(?:[.?!, ]+что делать)?|промокод', text):
+        return ('Промокод RUSHNEW даёт новым пользователям 10 000 сум на баланс Rush. '
                 'Вы уже вводили этот код? Если да, какое сообщение появилось в приложении?')
     if re.fullmatch(r"ilovada (?:nimadir|qandaydir xabar|xato) (?:chiqdi|chiqib qoldi)(?:[,.;]? (?:nima qilishim kerak|nima qilay|nima qilsam bo'ladi))?", text):
         return 'Ilovada qanday xabar chiqdi? Iltimos, ekranda yozilgan matnni yuboring.'
@@ -6854,7 +6854,7 @@ def rush_dialogue_facts(entries, sources):
         facts['simultaneous_rentals'] = multiple
     policy = json.loads((ROOT / 'rush_knowledge_verified.json').read_text(encoding='utf-8'))
     for entry in policy['entries']:
-        if entry.get('id') in ('account_sharing','two_people','qr','max_speed','red_zone','parking','startrush','battery_runtime','delete_account') and entry.get('route') == 'normal':
+        if entry.get('id') in ('account_sharing','two_people','qr','max_speed','red_zone','parking','rushnew','battery_runtime','delete_account') and entry.get('route') == 'normal':
             reference = rush_reference_text(entry['answer_ru'])
             if reference:
                 facts[entry['id']] = reference
@@ -6935,15 +6935,14 @@ SHIFT_FILE = OPERATOR_DIR / 'rush_current_operator.txt'
 
 
 def rush_restore_operators():
-    if V1018_MAP.exists():
-        return
     roots = (ROOT.parent, Path.home() / 'OneDrive' / 'Desktop', Path.home() / 'Desktop')
     folders = [ROOT]
-    for version in (112, 111, 110):
+    for version in (115, 114, 113, 112, 111, 110):
         folders.extend(parent / f'Rush_AI_Windows_v10_{version}' for parent in roots)
     folders.append(Path(r'C:\TelegramAI'))
-    operators = {}
-    chat_ids = set()
+    saved = v1018_load_map()
+    operators = dict(saved)
+    chat_ids = {row["chat_id"] for row in saved.values()}
     owner = None
     for folder in dict.fromkeys(folders):
         old = v1018_load_map(folder / V1018_MAP.name)
@@ -6958,7 +6957,7 @@ def rush_restore_operators():
             if key not in operators and row['chat_id'] not in chat_ids:
                 operators[key] = row
                 chat_ids.add(row['chat_id'])
-    if operators:
+    if operators != saved:
         v1018_save_map(operators)
         if owner and not SHIFT_FILE.exists() and v1018_operator_key(owner) in operators:
             SHIFT_FILE.write_text(owner, encoding='utf-8')
@@ -7021,10 +7020,14 @@ def rush_choose_shift():
     if key not in operators:
         raise SystemExit('Смена не изменена. Требуется личный Telegram оператора.')
     owner = operators[key]['name']
+    rush_set_shift(owner)
+    print('Новые передачи в Rush и Telegram получит', owner)
+
+
+def rush_set_shift(owner):
     temporary = SHIFT_FILE.with_suffix('.' + secrets.token_hex(8) + '.tmp')
     temporary.write_text(owner, encoding='utf-8')
     temporary.replace(SHIFT_FILE)
-    print('Новые передачи в Rush и Telegram получит', owner)
 
 
 def rush_flush_handoffs(db):
@@ -7161,7 +7164,7 @@ safety_handoff с короткой репликой о подключении с
 Удаление аккаунта обсуждай, только когда клиент сам упоминает аккаунт или профиль.
 В первом клиентском ответе коротко поздоровайся на языке клиента.
 Если после короткой поездки по промокоду клиент не может начать следующую, сначала
-объясни условия: если код STARTRUSH, новым пользователям зачисляется 25 000 сум на баланс,
+объясни условия: если код RUSHNEW, новым пользователям зачисляется 10 000 сум на баланс,
 стоимость поездки списывается по тарифу. Не утверждай, что у клиента закончились деньги
 или истёк пакет. Если текущий остаток неизвестен, спроси только об остатке в кошельке.
 Если клиент его уже назвал, используй его и не спрашивай повторно.
@@ -7231,7 +7234,7 @@ def rush_model_turn(client, snapshot, start, entries):
     facts = rush_dialogue_facts(entries, rush_live_reference_answers(entries))
     # These entries describe a past relaunch. Only the dated status can establish availability.
     facts['templates'] = [row for row in facts['templates'] if row['number'] not in (27, 28, 62)]
-    facts['promo_entry'] = 'Промокод вводится в поле для промокода в приложении Rush.'
+    facts['promo_entry'] = 'STARTRUSH отменён. RUSHNEW даёт 10 000 сум на баланс только новым клиентам. Промокод вводится в поле для промокода в приложении Rush.'
     facts['package_duration'] = 'Оставшиеся минуты можно использовать в течение 24 часов с покупки пакета.'
     payload = {'facts': facts, 'history': history, 'customer_turn': turn}
     # A mobility question needs the current operational rules. Retain the
@@ -7247,7 +7250,7 @@ def rush_model_turn(client, snapshot, start, entries):
     can_expand = len(facts['templates']) < len(catalogue)
     facts['templates'] = compact_templates(facts['templates'])
     example = rush_example_find(question)
-    if example and detect_script(example['answer'], 'ru') != 'uz_cyr':
+    if example and 'startrush' not in example['answer'].casefold() and detect_script(example['answer'], 'ru') != 'uz_cyr':
         payload['style_example_only'] = example['answer']
     brakes = brake_failure_reply(question, '\n'.join(
         f"{item['role']}: {item['text']}" for item in history))
@@ -7867,6 +7870,11 @@ def rush_live_main(client, credentials, *, ai_preview=False, ai_live=False):
             user_data_dir=str(PROFILE),  headless=False,
             viewport={'width': 1365, 'height': 850})
         try:
+            commands = None
+            if ai_live:
+                from rush_shift_bot import ShiftBot
+                commands = ShiftBot(v1018_telegram, v1018_load_map, v1018_save_map,
+                                    rush_set_shift, rush_shift_owner, v1018_operator_key, DEFAULT_HUMAN_OWNER)
             page = context.pages[0] if context.pages else context.new_page()
             auth = {'waiting': False}
             while not rush_live_reload_list(page, credentials, auth, quiet=False):
@@ -7877,6 +7885,8 @@ def rush_live_main(client, credentials, *, ai_preview=False, ai_live=False):
             list_ready = True
             last_summary = None
             while True:
+                if commands:
+                    commands.poll()
                 if not list_ready:
                     page.wait_for_timeout(10000)
                     list_ready = rush_live_reload_list(page, credentials, auth)
@@ -8183,7 +8193,7 @@ def rush_ai_draft(client, conversation, entries, *, latest=None, approved_exampl
         'Для приветствий, уточнений, спорных вопросов и незавершённых обращений используй false.'
     )
     language = simple_language(latest)
-    if norm_text(latest).strip(' ?.!,') in {'startrush','qr','sms'} and earlier:
+    if norm_text(latest).strip(' ?.!,') in {'rushnew','qr','sms'} and earlier:
         previous = customer_context(earlier).splitlines()
         if previous:
             language = simple_language(previous[-1])
