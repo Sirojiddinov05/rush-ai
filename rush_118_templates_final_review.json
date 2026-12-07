@@ -74,8 +74,8 @@
       "number": 4,
       "topic": "Промокоды и скидки",
       "answers": {
-        "ru": "Промокод RUSHNEW даёт новым пользователям 10 000 сум на баланс Rush. Для действующих пользователей эта акция недоступна.",
-        "uz_lat": "RUSHNEW promokodi faqat yangi foydalanuvchilar uchun. U Rush balansiga 10 000 so‘m bonus beradi."
+        "ru": "Здравствуйте! Мы временно отключили промокод, чтобы исправить ошибку. Новые промокоды появятся в приложении Rush.",
+        "uz_lat": "Assalomu alaykum! Xatoni tuzatish uchun promokodni vaqtincha o‘chirib qo‘ydik. Yangi promokodlar Rush ilovasida ko‘rinadi."
       },
       "status": "transcribed",
       "source_lines": 154,
@@ -828,8 +828,8 @@
       "number": 66,
       "topic": "Промокод не работает",
       "answers": {
-        "ru": "Здравствуйте! Пожалуйста, напишите, какой именно промокод вы пытаетесь использовать, чтобы мы могли проверить проблему.",
-        "uz_lat": "Assalomu alaykum! Iltimos, qaysi promokoddan foydalanmoqchi ekaningizni yozing, shunda muammoni tekshirish mumkin bo‘ladi."
+        "ru": "Здравствуйте! Мы временно отключили промокод, чтобы исправить ошибку. Новые промокоды появятся в приложении Rush.",
+        "uz_lat": "Assalomu alaykum! Xatoni tuzatish uchun promokodni vaqtincha o‘chirib qo‘ydik. Yangi promokodlar Rush ilovasida ko‘rinadi."
       },
       "status": "transcribed",
       "source_lines": 2322,

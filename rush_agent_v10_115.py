@@ -6391,9 +6391,6 @@ def rush_live_approved_answer(question, example):
 
 
 def rush_live_ai_reply(client, question, history, entries, *, selected=None, approved_example=None):
-    if re.search(r'\brushnew\b', norm_text(question)) and re.search(
-            r'сколько|суолько|срок|действ|работа|qachon|muddat|qancha|ишла', norm_text(question)):
-        return {}, 'Срок действия промокода RUSHNEW не подтверждён в базе'
     if template118_individual_not_moving(question):
         return {}, 'Шаблон №10 найден. Самокат не едет, возможна неисправность — нужен оператор.'
     selected = selected or rush_live_obvious_topic(question)
@@ -6704,14 +6701,7 @@ def rush_common_support_reply(question, history=""):
         entries = RULES or json.loads((ROOT / 'rush_knowledge_verified.json').read_text(encoding='utf-8'))['entries']
         entry = next((row for row in entries if row['id'] == 'rushnew'), None)
         if entry and entry.get('route') == 'normal':
-            action = {
-                'ru': 'Если вы новый пользователь, введите RUSHNEW в поле для промокода в приложении Rush.',
-                'uz_lat': 'Yangi foydalanuvchi bo‘lsangiz, Rush ilovasidagi promokod maydoniga RUSHNEW kodini kiriting.',
-                'uz_cyr': 'Янги фойдаланувчи бўлсангиз, Rush иловасидаги промокод майдонига rushnew кодини киритинг.',
-            }
-            answer = entry['answers'].get(language)
-            if answer:
-                return f'{answer} {action[language]}'
+            return entry['answers'].get('uz_lat' if language == 'uz_cyr' else language)
 
     if reply := rush_cash_payment_reply(text):
         return reply
@@ -6785,8 +6775,7 @@ def rush_live_local_reply(question, history):
     if re.fullmatch(r'сколько едет самокат|самокат сколько едет', text):
         return 'Вы спрашиваете о скорости или о запасе хода? Максимальная скорость по правилам дорожного движения — 20 км/ч, а полного заряда хватает примерно на 4 часа.'
     if re.fullmatch(r'(?:мне )?не (?:дали|начислили) (?:(?:10|25)(?: ?000| тыс(?:яч)?)? бонус(?:ов|а)?|бонус (?:10|25)(?: ?000)?)(?:[.?!, ]+что делать)?|промокод', text):
-        return ('Промокод RUSHNEW даёт новым пользователям 10 000 сум на баланс Rush. '
-                'Вы уже вводили этот код? Если да, какое сообщение появилось в приложении?')
+        return 'Здравствуйте! Мы временно отключили промокод, чтобы исправить ошибку. Новые промокоды появятся в приложении Rush.'
     if re.fullmatch(r"ilovada (?:nimadir|qandaydir xabar|xato) (?:chiqdi|chiqib qoldi)(?:[,.;]? (?:nima qilishim kerak|nima qilay|nima qilsam bo'ladi))?", text):
         return 'Ilovada qanday xabar chiqdi? Iltimos, ekranda yozilgan matnni yuboring.'
     if re.fullmatch(r'иловада (?:нимадир|қандайдир хабар|хато) чиқди(?:[,.;]? нима қилишим керак)?', text):
@@ -7163,11 +7152,9 @@ customer_turn содержит все подряд идущие новые со�
 safety_handoff с короткой репликой о подключении специалиста. Не спрашивай, что выключить.
 Удаление аккаунта обсуждай, только когда клиент сам упоминает аккаунт или профиль.
 В первом клиентском ответе коротко поздоровайся на языке клиента.
-Если после короткой поездки по промокоду клиент не может начать следующую, сначала
-объясни условия: если код RUSHNEW, новым пользователям зачисляется 10 000 сум на баланс,
-стоимость поездки списывается по тарифу. Не утверждай, что у клиента закончились деньги
-или истёк пакет. Если текущий остаток неизвестен, спроси только об остатке в кошельке.
-Если клиент его уже назвал, используй его и не спрашивай повторно.
+Промокод RUSHNEW временно отключён для исправления ошибки, STARTRUSH ранее отменён.
+На вопрос о неработающем промокоде объясни это и скажи, что новые промокоды появятся в приложении Rush.
+Не предлагай ввести эти коды, не обещай начисление или дату. Вопрос о ранее списанных деньгах рассматривай отдельно.
 На узбекском используй samokat / самокат и gaz dastagi / газ дастаги.
 Если клиент пишет, что самокат не едет или едет медленно, сразу объясни три зоны карты Rush: за пределами зоны поездок самокат не едет, в серой зоне скорость до 5 км/ч, в обычной до 20 км/ч. Если клиент за пределами зоны, предложи вернуться в разрешённую зону без указания способа передвижения. Не начинай с вопроса о том, как быстро он едет. Не приписывай клиенту неизвестное местоположение. Если он уже проверил разрешённую зону, не повторяй совет. При признаках аварии или опасной неисправности приоритет у помощи специалиста. Для обычной
 диагностики не спрашивай номер самоката: он виден поддержке. Если клиент проверил зону
@@ -7234,7 +7221,6 @@ def rush_model_turn(client, snapshot, start, entries):
     facts = rush_dialogue_facts(entries, rush_live_reference_answers(entries))
     # These entries describe a past relaunch. Only the dated status can establish availability.
     facts['templates'] = [row for row in facts['templates'] if row['number'] not in (27, 28, 62)]
-    facts['promo_entry'] = 'STARTRUSH отменён. RUSHNEW даёт 10 000 сум на баланс только новым клиентам. Промокод вводится в поле для промокода в приложении Rush.'
     facts['package_duration'] = 'Оставшиеся минуты можно использовать в течение 24 часов с покупки пакета.'
     payload = {'facts': facts, 'history': history, 'customer_turn': turn}
     # A mobility question needs the current operational rules. Retain the
@@ -7250,7 +7236,7 @@ def rush_model_turn(client, snapshot, start, entries):
     can_expand = len(facts['templates']) < len(catalogue)
     facts['templates'] = compact_templates(facts['templates'])
     example = rush_example_find(question)
-    if example and 'startrush' not in example['answer'].casefold() and detect_script(example['answer'], 'ru') != 'uz_cyr':
+    if example and not re.search(r'startrush|rushnew', example['answer'], re.I) and detect_script(example['answer'], 'ru') != 'uz_cyr':
         payload['style_example_only'] = example['answer']
     brakes = brake_failure_reply(question, '\n'.join(
         f"{item['role']}: {item['text']}" for item in history))
@@ -7411,7 +7397,7 @@ def rush_live_process(page, client, url, by_number, db, previews, *, row_key, ai
         draft, metadata, prepared_at = prepared
         result, reason = json.loads(metadata)
         result['draft'] = draft
-        if draft and (result.get('dialogue_version') != 110 or
+        if draft and (result.get('dialogue_version') != 116 or
                       datetime.now(RUN4_TZ) - datetime.fromisoformat(prepared_at) > timedelta(minutes=5)):
             result, reason = {}, 'Сохранённый черновик требует проверки после обновления или задержки отправки.'
     else:
@@ -7446,7 +7432,7 @@ def rush_live_process(page, client, url, by_number, db, previews, *, row_key, ai
         return
 
     if prepared is None:
-        metadata = {'dialogue_version': 110}
+        metadata = {'dialogue_version': 116}
         if result.get('after_send_handoff'):
             metadata['after_send_handoff'] = result['after_send_handoff']
         if not rush_live_remember(db, uid, fingerprint, 'prepared', question, result.get('draft', ''),
