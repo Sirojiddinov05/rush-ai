@@ -7100,13 +7100,14 @@ def rush_handoff(page, url, db, row_key, fingerprint, reason, question):
     uid = url.rsplit('/', 1)[-1]
     question = scrub_payload(question).strip()[:1500]
     reason = reason[:600]
-    owner = rush_shift_owner()
+    recipient = rush_shift_owner()
+    assignee = "Муслима" if v1018_operator_key(recipient) == "nosir" else recipient
     def payload(summary):
-        return 'handoff-v3:' + json.dumps([owner, summary, question], ensure_ascii=False)
+        return 'handoff-v3:' + json.dumps([recipient, summary, question], ensure_ascii=False)
     if not rush_lock_ticket(db, uid, row_key, payload(reason + '. Проверьте приоритет и исполнителя в Rush.'), fingerprint):
         return 'human'
     outcomes = []
-    for label, target in (('Приоритет', 'Срочный'), ('Исполнитель', owner)):
+    for label, target in (('Приоритет', 'Срочный'), ('Исполнитель', assignee)):
         try:
             confirmed = rush_set_header_value(page, url, label, target, ('', AI_OWNER))
         except Exception:
