@@ -191,11 +191,11 @@
     {
       "id": "promo",
       "question": "Промокод не работает",
-      "answer_ru": "Здравствуйте! Мы временно отключили промокод, чтобы исправить ошибку. Новые промокоды появятся в приложении Rush.",
+      "answer_ru": "Здравствуйте! Сейчас активных промокодов нет. Когда появятся новые, мы сообщим об этом в приложении Rush.",
       "route": "normal",
       "answers": {
-        "ru": "Здравствуйте! Мы временно отключили промокод, чтобы исправить ошибку. Новые промокоды появятся в приложении Rush.",
-        "uz_lat": "Assalomu alaykum! Xatoni tuzatish uchun promokodni vaqtincha o‘chirib qo‘ydik. Yangi promokodlar Rush ilovasida ko‘rinadi."
+        "ru": "Здравствуйте! Сейчас активных промокодов нет. Когда появятся новые, мы сообщим об этом в приложении Rush.",
+        "uz_lat": "Assalomu alaykum! Hozircha faol promokodlar yo‘q. Yangilari paydo bo‘lganda, Rush ilovasida xabar beramiz."
       }
     },
     {
@@ -279,10 +279,10 @@
     {
       "id": "rushnew",
       "question": "Что даёт промокод rushnew?",
-      "answer_ru": "Здравствуйте! Мы временно отключили промокод, чтобы исправить ошибку. Новые промокоды появятся в приложении Rush.",
+      "answer_ru": "Здравствуйте! Сейчас активных промокодов нет. Когда появятся новые, мы сообщим об этом в приложении Rush.",
       "answers": {
-        "ru": "Здравствуйте! Мы временно отключили промокод, чтобы исправить ошибку. Новые промокоды появятся в приложении Rush.",
-        "uz_lat": "Assalomu alaykum! Xatoni tuzatish uchun promokodni vaqtincha o‘chirib qo‘ydik. Yangi promokodlar Rush ilovasida ko‘rinadi."
+        "ru": "Здравствуйте! Сейчас активных промокодов нет. Когда появятся новые, мы сообщим об этом в приложении Rush.",
+        "uz_lat": "Assalomu alaykum! Hozircha faol promokodlar yo‘q. Yangilari paydo bo‘lganda, Rush ilovasida xabar beramiz."
       },
       "route": "normal"
     },

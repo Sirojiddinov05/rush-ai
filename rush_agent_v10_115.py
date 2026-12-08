@@ -6775,7 +6775,7 @@ def rush_live_local_reply(question, history):
     if re.fullmatch(r'сколько едет самокат|самокат сколько едет', text):
         return 'Вы спрашиваете о скорости или о запасе хода? Максимальная скорость по правилам дорожного движения — 20 км/ч, а полного заряда хватает примерно на 4 часа.'
     if re.fullmatch(r'(?:мне )?не (?:дали|начислили) (?:(?:10|25)(?: ?000| тыс(?:яч)?)? бонус(?:ов|а)?|бонус (?:10|25)(?: ?000)?)(?:[.?!, ]+что делать)?|промокод', text):
-        return 'Здравствуйте! Мы временно отключили промокод, чтобы исправить ошибку. Новые промокоды появятся в приложении Rush.'
+        return 'Здравствуйте! Сейчас активных промокодов нет. Когда появятся новые, мы сообщим об этом в приложении Rush.'
     if re.fullmatch(r"ilovada (?:nimadir|qandaydir xabar|xato) (?:chiqdi|chiqib qoldi)(?:[,.;]? (?:nima qilishim kerak|nima qilay|nima qilsam bo'ladi))?", text):
         return 'Ilovada qanday xabar chiqdi? Iltimos, ekranda yozilgan matnni yuboring.'
     if re.fullmatch(r'иловада (?:нимадир|қандайдир хабар|хато) чиқди(?:[,.;]? нима қилишим керак)?', text):
@@ -7152,9 +7152,10 @@ customer_turn содержит все подряд идущие новые со�
 safety_handoff с короткой репликой о подключении специалиста. Не спрашивай, что выключить.
 Удаление аккаунта обсуждай, только когда клиент сам упоминает аккаунт или профиль.
 В первом клиентском ответе коротко поздоровайся на языке клиента.
-Промокод RUSHNEW временно отключён для исправления ошибки, STARTRUSH ранее отменён.
-На вопрос о неработающем промокоде объясни это и скажи, что новые промокоды появятся в приложении Rush.
-Не предлагай ввести эти коды, не обещай начисление или дату. Вопрос о ранее списанных деньгах рассматривай отдельно.
+Сейчас активных промокодов нет. Когда появятся новые, сообщим в приложении Rush.
+Это относится также к RUSHNEW и STARTRUSH. Не объясняй причины, не упоминай отключение,
+ошибку или сбой и не обещай дату либо личное уведомление, даже если клиент сам употребил эти слова.
+Вопрос о ранее списанных деньгах рассматривай отдельно.
 На узбекском используй samokat / самокат и gaz dastagi / газ дастаги.
 Если клиент пишет, что самокат не едет или едет медленно, сразу объясни три зоны карты Rush: за пределами зоны поездок самокат не едет, в серой зоне скорость до 5 км/ч, в обычной до 20 км/ч. Если клиент за пределами зоны, предложи вернуться в разрешённую зону без указания способа передвижения. Не начинай с вопроса о том, как быстро он едет. Не приписывай клиенту неизвестное местоположение. Если он уже проверил разрешённую зону, не повторяй совет. При признаках аварии или опасной неисправности приоритет у помощи специалиста. Для обычной
 диагностики не спрашивай номер самоката: он виден поддержке. Если клиент проверил зону
@@ -7200,6 +7201,19 @@ def rush_short_options(question, entries, history):
     return None
 
 
+def rush_promo_explains_cause(reply, question):
+    promo = r'промо[ -]?код|promo[ -]?kod|rushnew|startrush'
+    cause = r'ошиб|сбо[йя]|отключ|деактив|приостанов|техническ.{0,12}причин|xato|nosoz|o[‘’\x27ʻ]?chiri|to[‘’\x27ʻ]?xtatil'
+    if not re.search(promo, question + ' ' + reply, re.I):
+        return False
+    for sentence in re.split(r'[.!?\n]+', reply):
+        if re.search(cause, sentence, re.I):
+            if re.search(promo, sentence, re.I) or not re.search(
+                    r'плат[её]ж|оплат|списани|банк|карт[аыу]|тормоз|to[‘’\x27ʻ]?lov|bank|tormoz', sentence, re.I):
+                return True
+    return False
+
+
 def rush_model_turn(client, snapshot, start, entries):
     history = [{'role': role, 'text': text} for role, _, text in snapshot[:start]]
     turn = [text for _, _, text in snapshot[start:]]
@@ -7236,7 +7250,7 @@ def rush_model_turn(client, snapshot, start, entries):
     can_expand = len(facts['templates']) < len(catalogue)
     facts['templates'] = compact_templates(facts['templates'])
     example = rush_example_find(question)
-    if example and not re.search(r'startrush|rushnew', example['answer'], re.I) and detect_script(example['answer'], 'ru') != 'uz_cyr':
+    if example and not re.search(r'startrush|rushnew|промо[ -]?код|promo[ -]?kod', example['answer'], re.I) and detect_script(example['answer'], 'ru') != 'uz_cyr':
         payload['style_example_only'] = example['answer']
     brakes = brake_failure_reply(question, '\n'.join(
         f"{item['role']}: {item['text']}" for item in history))
@@ -7248,6 +7262,9 @@ def rush_model_turn(client, snapshot, start, entries):
 Верни один JSON с ключами action, language, reply, reason. Действия: reply (ответ), clarify (вопрос),
 operator (внутренняя передача без ответа), safety_handoff (немедленная инструкция и передача из-за опасности).
 Строка templates содержит номер, тему и справочный ответ. language: ru или uz_lat. reply — только клиентский текст. reason — причина передачи на русском.
+Если клиент спрашивает только о наличии промокода, почему он не работает или когда появится новый,
+выбери action=promo_status и укажи язык ответа. Готовый текст подставит программа.
+Если есть другие вопросы, ответь на все, используя правило о промокодах из справочника.
 Для обычного ответа оставь reason пустым. При опасности используй safety_handoff или operator.
 """
     failure = 'Не удалось проверить решение модели'
@@ -7259,6 +7276,15 @@ operator (внутренняя передача без ответа), safety_han
             if not isinstance(plan, dict):
                 raise ValueError
             action = plan.get('action')
+            if action == 'promo_status' and not brakes:
+                language = plan.get('language')
+                if language not in ('ru', 'uz_lat'):
+                    raise ValueError
+                reply = next(entry for entry in entries.values() if entry['topic'] == 'Промокоды и скидки')['answers'][language]
+                if history and any(item['role'] == 'operator' for item in history):
+                    reply = reply.split('! ', 1)[-1]
+                plan.update(action='reply', reply=reply, reason='')
+                action = 'reply'
             if can_expand and action in ('lookup', 'operator') and not brakes:
                 facts['templates'] = compact_templates(catalogue)
                 can_expand = False
@@ -7277,6 +7303,10 @@ operator (внутренняя передача без ответа), safety_han
                 raise ValueError
             if brakes and action != 'safety_handoff':
                 failure = 'Отказ тормозов. Нужна безопасная инструкция и передача оператору.'
+                payload['correction'] = failure
+                continue
+            if action != 'operator' and rush_promo_explains_cause(reply, question):
+                failure = 'Убери объяснение причин. Укажи, что активных промокодов пока нет и о новых сообщим в приложении. Сохрани ответы на остальные вопросы.'
                 payload['correction'] = failure
                 continue
             review = parse_json(ask(client, RUSH_DIALOGUE_POLICY + """
@@ -7397,7 +7427,7 @@ def rush_live_process(page, client, url, by_number, db, previews, *, row_key, ai
         draft, metadata, prepared_at = prepared
         result, reason = json.loads(metadata)
         result['draft'] = draft
-        if draft and (result.get('dialogue_version') != 116 or
+        if draft and (result.get('dialogue_version') != 117 or
                       datetime.now(RUN4_TZ) - datetime.fromisoformat(prepared_at) > timedelta(minutes=5)):
             result, reason = {}, 'Сохранённый черновик требует проверки после обновления или задержки отправки.'
     else:
@@ -7432,7 +7462,7 @@ def rush_live_process(page, client, url, by_number, db, previews, *, row_key, ai
         return
 
     if prepared is None:
-        metadata = {'dialogue_version': 116}
+        metadata = {'dialogue_version': 117}
         if result.get('after_send_handoff'):
             metadata['after_send_handoff'] = result['after_send_handoff']
         if not rush_live_remember(db, uid, fingerprint, 'prepared', question, result.get('draft', ''),
