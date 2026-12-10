@@ -92,7 +92,7 @@ def status_cli(args):
 
 SERVICE_STATUS=load_service_status()
 
-# These two prices were explicitly confirmed by the operator on 2026-11-20.
+# Use only operator-confirmed tariff amounts.
 # Do not infer other prices, discounts, free booking or package validity.
 # An explicit dated file, with a short validity window, prevents stale prices
 # from silently becoming automated customer-facing claims.
@@ -105,6 +105,8 @@ def load_verified_tariffs(path=None, now=None):
     try:
         data=json.loads(path.read_text(encoding='utf-8'))
         minute=data['per_minute_uzs']
+        short=data['package_15_min_uzs']
+        if type(short) is not int or not 0<short<10000000:return None
         package=data['package_30_min_uzs']
         if type(minute) is not int or type(package) is not int:return None
         if not (0<minute<100000 and 0<package<10000000):return None
@@ -113,7 +115,7 @@ def load_verified_tariffs(path=None, now=None):
         if day>current or current-day>timedelta(days=TARIFF_VALID_DAYS):return None
         if data.get('source') not in ('manual_operator_confirmation_chat','manual_operator_confirmation_cli'):
             return None
-        record = {'per_minute_uzs':minute,'package_30_min_uzs':package,'confirmed_on':day.isoformat()}
+        record = {'per_minute_uzs':minute,'package_15_min_uzs':short,'package_30_min_uzs':package,'confirmed_on':day.isoformat()}
         if data.get('template6_signature'):
             record['template6_signature'] = data['template6_signature']
         return record
@@ -129,29 +131,29 @@ def tariffs_cli(args):
     if args == ['confirm-template6']:
         entry = template118_load()[6]
         translations = entry.get('answers', {})
-        if not all(isinstance(translation, str) and '790' in translation and '17 900' in translation
+        if not all(isinstance(translation, str) and '790' in translation and '8 900' in translation and '17 900' in translation
                    for translation in (translations.get(lang) for lang in ('ru', 'uz_lat'))):
             sys.exit('В шаблоне №6 другие суммы или не хватает перевода. Нужна проверка вручную.')
         print(translations['ru'])
         if input('Подтверди, что весь текст актуален, включая срок пакета и бесплатную бронь. Для подтверждения введи ДА: ').strip().casefold() != 'да':
             return
         signature = rush_live_template_signature(entry)
-        args = ['confirm', '790', '17900']
+        args = ['confirm', '790', '17900', '8900']
     if not args:
         record=load_verified_tariffs()
         if record:
-            print('Подтверждённые тарифы:',record['per_minute_uzs'],'сум/мин; 30 минут:',
+            print('Подтверждённые тарифы:',record['per_minute_uzs'],'сум/мин; 15 минут:',record['package_15_min_uzs'],'сум; 30 минут:',
                   record['package_30_min_uzs'],'сум; подтверждены',record['confirmed_on'])
         else:
             print('Тарифы отсутствуют или подтверждение старше 30 дней. Автоотправка цен запрещена.')
-        print('Для подтверждения: rush_agent_v10_13.py tariffs confirm 790 17900')
+        print('Для подтверждения: rush_agent_v10_115.py tariffs confirm 790 17900 8900')
         return
-    if len(args)!=3 or args[0]!='confirm' or not all(re.fullmatch(r'[1-9][0-9]{0,6}',x) for x in args[1:]):
-        sys.exit('Использование: rush_agent_v10_13.py tariffs [confirm ЦЕНА_ЗА_МИНУТУ ЦЕНА_ПАКЕТА_30_МИН]')
-    minute,package=map(int,args[1:])
-    if not (0<minute<100000 and 0<package<10000000):
+    if len(args)!=4 or args[0]!='confirm' or not all(re.fullmatch(r'[1-9][0-9]{0,6}',x) for x in args[1:]):
+        sys.exit('Использование: rush_agent_v10_115.py tariffs [confirm ЦЕНА_ЗА_МИНУТУ ЦЕНА_ПАКЕТА_30_МИН ЦЕНА_ПАКЕТА_15_МИН]')
+    minute,package,short=map(int,args[1:])
+    if not (0<minute<100000 and 0<package<10000000 and 0<short<10000000):
         sys.exit('Неверные тарифы. Никаких изменений.')
-    record={'per_minute_uzs':minute,'package_30_min_uzs':package,
+    record={'per_minute_uzs':minute,'package_15_min_uzs':short,'package_30_min_uzs':package,
             'confirmed_on':datetime.now(TARIFF_TZ).date().isoformat(),
             'source':'manual_operator_confirmation_cli'}
     if signature:
@@ -159,7 +161,7 @@ def tariffs_cli(args):
     tmp=TARIFF_FILE.with_suffix('.tmp')
     tmp.write_text(json.dumps(record,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     tmp.replace(TARIFF_FILE)
-    print('Локальные тарифы подтверждены:',minute,'сум/мин;',package,'сум за 30 минут.')
+    print('Локальные тарифы подтверждены:',minute,'сум/мин;',short,'сум за 15 минут;',package,'сум за 30 минут.')
     print('Это НЕ меняет тарифы на сервере Rush. Проверяй реальные цены перед подтверждением.')
 
 TARIFFS=load_verified_tariffs()
@@ -748,19 +750,18 @@ def verified_price_question(question):
     return subject and price
 
 def verified_price_reply(lang,tariffs,status):
-    """Only two operator-confirmed price facts; no package validity or booking claims."""
     minute=tariffs['per_minute_uzs']
-    package=tariffs['package_30_min_uzs']
-    pack=f'{package:,}'.replace(',',' ')
+    short=format(tariffs['package_15_min_uzs'], ',').replace(',', ' ')
+    pack=format(tariffs['package_30_min_uzs'], ',').replace(',', ' ')
     if lang=='uz_lat':
-        msg=f'Assalomu alaykum! Rush samokatlari ijarasi 1 daqiqaga {minute} so‘m, 30 daqiqalik paket esa {pack} so‘m turadi.'
+        msg=f'Assalomu alaykum! Safarning bir daqiqasi {minute} so‘m turadi. 15 daqiqalik paket {short} so‘m, 30 daqiqalik paket esa {pack} so‘m turadi. Har bir paket xarid qilingan paytdan boshlab 24 soat amal qiladi.'
         if status=='paused':msg+=' Hozir samokatlar ijaraga mavjud emas. Qayta ishga tushish sanasi hozircha aniq emas.'
         return msg
     if lang=='uz_cyr':
-        msg=f'Ассалому алайкум! Rush самокатлари ижараси 1 дақиқага {minute} сўм, 30 дақиқалик пакет эса {pack} сўм туради.'
+        msg=f'Ассалому алайкум! Rush самокатлари ижараси 1 дақиқага {minute} сўм, 15 дақиқалик пакет {short} сўм, 30 дақиқалик пакет эса {pack} сўм туради. Ҳар бир пакет харид қилинган пайтдан бошлаб 24 соат амал қилади.'
         if status=='paused':msg+=' Ҳозир самокатлар ижарага мавжуд эмас. Қайта ишга тушиш санаси ҳозирча аниқ эмас.'
         return msg
-    msg=f'Здравствуйте! Аренда самокатов Rush стоит {minute} сум за минуту, пакет на 30 минут — {pack} сум.'
+    msg=f'Здравствуйте! Минута поездки стоит {minute} сум. Пакет на 15 минут стоит {short} сум, на 30 минут — {pack} сум. Каждый пакет действует 24 часа с момента покупки.'
     if status=='paused':msg+=' Сейчас самокаты недоступны для аренды. Дата возобновления пока не подтверждена.'
     return msg
 
@@ -3693,7 +3694,7 @@ def run4_selftest():
     from tempfile import TemporaryDirectory
     with TemporaryDirectory() as tmp:
         path=Path(tmp)/'tariffs.json'
-        valid={'per_minute_uzs':790,'package_30_min_uzs':17900,
+        valid={'per_minute_uzs':790,'package_15_min_uzs':8900,'package_30_min_uzs':17900,
                'confirmed_on':'2026-11-20','source':'manual_operator_confirmation_chat'}
         path.write_text(json.dumps(valid),encoding='utf-8')
         at=datetime(2026,11,21,12,tzinfo=TARIFF_TZ)
@@ -3716,7 +3717,7 @@ def run4_selftest():
             globals()['SERVICE_FILE']=Path(tmp)/'service.json'
             today=datetime.now(TARIFF_TZ).date().isoformat()
             TARIFF_FILE.write_text(json.dumps({'per_minute_uzs':790,
-                'package_30_min_uzs':17900,'confirmed_on':today,
+                'package_15_min_uzs':8900,'package_30_min_uzs':17900,'confirmed_on':today,
                 'source':'manual_operator_confirmation_cli'}),encoding='utf-8')
             SERVICE_FILE.write_text(json.dumps({'status':'paused',
                 'confirmed_at':datetime.now(timezone.utc).isoformat(),
@@ -3729,7 +3730,7 @@ def run4_selftest():
             decision=run4_policy(None,q,'customer: '+q,draft,data)
             check('verified price approved without API',decision['decision']=='send_close' and USAGE['calls']==0)
             check('verified price exact Uzbek Latin',draft['language']=='uz_lat' and script_ok(draft['draft'],'uz_lat'))
-            check('verified price no unrelated claims','24 soat' not in draft['draft'])
+            check('verified package price and validity','8 900' in draft['draft'] and '24 soat' in draft['draft'])
             tampered=dict(draft,draft=draft['draft']+' Bron qilish bepul!')
             check('tampered price downgraded to manual',run4_policy(None,q,'customer: '+q,tampered,data)['decision']=='manual')
             check('unverified author never send',run4_policy(None,q,'customer: '+q,draft,dict(data,unverified_author=True))['decision']=='manual')
@@ -3972,7 +3973,7 @@ def selftest():
     # Explicitly confirmed two-price template must preserve customer's script.
     saved_tariffs=TARIFFS
     try:
-        globals()['TARIFFS']={'per_minute_uzs':790,'package_30_min_uzs':17900,'confirmed_on':'2026-11-20'}
+        globals()['TARIFFS']={'per_minute_uzs':790,'package_15_min_uzs':8900,'package_30_min_uzs':17900,'confirmed_on':'2026-11-20'}
         check('uz latin price intent',verified_price_question('samokatlar narxi qancha?'))
         check('uz cyrillic price intent',verified_price_question('самокатлар нархи қанча?'))
         check('russian price intent',verified_price_question('Сколько стоит аренда самоката?'))
@@ -4710,7 +4711,7 @@ def v1017_close_eligibility(question,result,facts_confirmed=False,
             return False,'нужно подтвердить цену, 24 часа и бесплатную бронь'
         tariffs=load_verified_tariffs()
         if tariffs and (tariffs['per_minute_uzs']!=790 or
-                        tariffs['package_30_min_uzs']!=17900):
+                        tariffs['package_15_min_uzs']!=8900 or tariffs['package_30_min_uzs']!=17900):
             return False,'локально подтверждённые цены противоречат оригинальному шаблону'
         return True,'информационный тарифный вопрос полностью отвечен'
     if n==1:
@@ -4854,11 +4855,11 @@ def v1017_progress4(client,requested,send=False):
                 print('Пропуск: оператор не подтвердил текст.');continue
             facts_ok=False;service_ok=False
             if result.get('number')==6:
-                print('ПРОВЕРЬ В RUSH ВСЕ ФАКТЫ: 790 сум/мин, пакет 17 900 сум/30 мин,')
+                print('ПРОВЕРЬ В RUSH ВСЕ ФАКТЫ: 790 сум/мин, пакеты 8 900 сум/15 мин и 17 900 сум/30 мин,')
                 print('срок 24 часа и бесплатное бронирование. Если хоть один неверен — СТОП.')
                 tariffs=load_verified_tariffs()
                 if tariffs and (tariffs['per_minute_uzs']!=790 or
-                                tariffs['package_30_min_uzs']!=17900):
+                                tariffs['package_15_min_uzs']!=8900 or tariffs['package_30_min_uzs']!=17900):
                     print('ПРОПУСК: цены в локальном подтверждении отличаются от шаблона.')
                     continue
                 facts_ok=v1017_approve('ТАРИФЫ',short)
@@ -5443,11 +5444,11 @@ def v1024_send_reply(page, item):
         print('Пропуск: оператор не подтвердил текст.');return 'skipped'
     facts_ok=False;service_ok=False
     if result.get('number')==6:
-        print('ПРОВЕРЬ В RUSH ВСЕ ФАКТЫ: 790 сум/мин, пакет 17 900 сум/30 мин,')
+        print('ПРОВЕРЬ В RUSH ВСЕ ФАКТЫ: 790 сум/мин, пакеты 8 900 сум/15 мин и 17 900 сум/30 мин,')
         print('срок 24 часа и бесплатное бронирование. Если хоть один неверен — СТОП.')
         tariffs=load_verified_tariffs()
         if tariffs and (tariffs['per_minute_uzs']!=790 or
-                        tariffs['package_30_min_uzs']!=17900):
+                        tariffs['package_15_min_uzs']!=8900 or tariffs['package_30_min_uzs']!=17900):
             print('ПРОПУСК: цены в локальном подтверждении отличаются от шаблона.')
             return 'skipped'
         facts_ok=v1017_approve('ТАРИФЫ',short)
@@ -5665,25 +5666,23 @@ def rush_live_tariff_reply(question, history, *, intents=None, language=None):
     tariffs = load_verified_tariffs()
     if MODE_ARG == 'rush-live' and 'price' in intents and not tariffs:
         return None
-    tariffs = tariffs or {}
-    minute = tariffs.get('per_minute_uzs', 790)
-    package = f"{tariffs.get('package_30_min_uzs', 17900):,}".replace(',', ' ')
+    tariffs = tariffs or {'per_minute_uzs':790, 'package_15_min_uzs':8900, 'package_30_min_uzs':17900}
     maintenance = os.getenv('RUSH_FLEET_MAINTENANCE', '').strip() == '1'
     launch_asked = 'launch' in intents
     if language == 'uz_lat' or (language is None and re.search(r'[a-z]', text)):
-        reply = f'Assalomu alaykum! Safar tarifi daqiqasiga {minute} so‘m. 30 daqiqalik paket {package} so‘m.'
+        reply = verified_price_reply('uz_lat', tariffs, None)
         if maintenance:
             reply += ' Hozir samokatlar texnik xizmatda, safar boshlash imkoni yo‘q.'
         if launch_asked:
             reply += ' Xizmat qachon qayta ishga tushishi hali tasdiqlanmagan.'
     elif language == 'uz_cyr' or (language is None and re.search(r'нечи|неча|[қк]анча пул|ишга тушади', text)):
-        reply = f'Ассалому алайкум! Сафар нархи дақиқасига {minute} сўм. 30 дақиқалик пакет {package} сўм.'
+        reply = verified_price_reply('uz_cyr', tariffs, None)
         if maintenance:
             reply += ' Ҳозир самокатлар техник хизматда, сафарни бошлаб бўлмайди.'
         if launch_asked:
             reply += ' Хизмат қачон қайта ишга тушиши ҳали тасдиқланмаган.'
     else:
-        reply = f'Здравствуйте! Тариф составляет {minute} сум за минуту. Пакет на 30 минут стоит {package} сум.'
+        reply = verified_price_reply('ru', tariffs, None)
         if maintenance:
             reply += ' Сейчас самокаты на техобслуживании, начать поездку нельзя.'
         if launch_asked:
@@ -6299,7 +6298,8 @@ def rush_live_service_language(question, history=''):
 def rush_live_template6_confirmed(entry):
     tariffs = load_verified_tariffs() or {}
     return (tariffs.get('template6_signature') == rush_live_template_signature(entry)
-            and tariffs.get('per_minute_uzs') == 790 and tariffs.get('package_30_min_uzs') == 17900)
+            and tariffs.get('per_minute_uzs') == 790 and tariffs.get('package_15_min_uzs') == 8900
+            and tariffs.get('package_30_min_uzs') == 17900)
 
 
 def rush_verified_multiple_fact():
@@ -6835,6 +6835,7 @@ def rush_dialogue_facts(entries, sources):
     tariffs = load_verified_tariffs() or {}
     facts = {'service_status': service[0] if service else 'Текущий статус не подтверждён.',
              'restart_date': None, 'uzs_per_minute': tariffs.get('per_minute_uzs'),
+             'uzs_15_minute_package': tariffs.get('package_15_min_uzs'),
              'uzs_30_minute_package': tariffs.get('package_30_min_uzs'), 'templates': sources}
     if rush_live_template6_confirmed(entries.get(6, {})):
         facts['confirmed_tariff_terms'] = entries[6]['answers']['ru']
@@ -7191,14 +7192,11 @@ def rush_short_options(question, entries, history):
             tariffs = load_verified_tariffs()
             if not tariffs:
                 break
-            minute = tariffs['per_minute_uzs']
-            package = format(tariffs['package_30_min_uzs'], ',').replace(',', ' ')
-            answers = {
-                'ru': f'Минута поездки стоит {minute} сум. Пакет на 30 минут стоит {package} сум и действует 24 часа с покупки.',
-                'uz_lat': f'Bir daqiqa {minute} so‘m turadi. 30 daqiqalik paket {package} so‘m va xarid qilinganidan boshlab 24 soat amal qiladi.',
-            }
             output_lang = "uz_lat" if lang == "uz_cyr" else lang
-            return output_lang, answers[output_lang]
+            reply = verified_price_reply(output_lang, tariffs, None)
+            if history:
+                reply = reply.split('! ', 1)[-1]
+            return output_lang, reply
     return None
 
 
@@ -7236,7 +7234,7 @@ def rush_model_turn(client, snapshot, start, entries):
     facts = rush_dialogue_facts(entries, rush_live_reference_answers(entries))
     # These entries describe a past relaunch. Only the dated status can establish availability.
     facts['templates'] = [row for row in facts['templates'] if row['number'] not in (27, 28, 62)]
-    facts['package_duration'] = 'Оставшиеся минуты можно использовать в течение 24 часов с покупки пакета.'
+    facts['package_duration'] = 'Пакеты на 15 и 30 минут действуют 24 часа с момента покупки каждого пакета. В этот срок можно использовать оставшиеся минуты.'
     payload = {'facts': facts, 'history': history, 'customer_turn': turn}
     # A mobility question needs the current operational rules. Retain the
     # complete catalogue for unfamiliar topics and for a model-requested lookup.
