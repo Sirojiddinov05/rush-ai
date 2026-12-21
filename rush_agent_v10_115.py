@@ -3559,7 +3559,8 @@ def run4_selftest():
     check('question mark requires wait',run4_needs_reply('Какой номер самоката?','AUTO_ANSWER'))
     check('simple statement no followup',not run4_needs_reply('Самокаты временно недоступны.','AUTO_ANSWER'))
     before=[{'role':'customer','text':'Hello'}]
-    check('confirm new operator message',run4_sent_confirmed(before,before+[{'role':'operator','text':'Hi!'}],'Hi!'))
+    check('confirm new operator message',run4_sent_confirmed(before,before+[{'role':'operator','author':AI_OWNER,'text':'Hi!'}],'Hi!'))
+    check('cannot confirm other operator message',not run4_sent_confirmed(before,before+[{'role':'operator','author':'Nosir','text':'Hi!'}],'Hi!'))
     check('cannot confirm no new message',not run4_sent_confirmed(before,before,'Hi!'))
     check('cannot confirm customer message',not run4_sent_confirmed(before,before+[{'role':'customer','text':'Hi!'}],'Hi!'))
     check('cannot confirm changed history',not run4_sent_confirmed(before,[{'role':'customer','text':'changed'},{'role':'operator','text':'Hi!'}],'Hi!'))
@@ -3755,7 +3756,7 @@ def selftest():
         checks.append(name)
     def local(q,history=None):return local_result(q,history or 'customer: '+q)
     q='Man skuterni skaner qldim turgan joyida keyn srazu tugatish qlsam parkovkaga qoy tugatib bomidi dedi\nMan yurganim yoq hich qatga qanaqasiga parkovkaga qoyishim kk\nHozr minusga tiqildi'
-    r=local(q); check('uzbek parking + minus',r['route']=='URGENT' and r['human_review_required'] and 'parkovka' in r['draft'] and 'to‘lov' in r['draft'])
+    r=local(q); check('uzbek parking + minus',r['route']=='URGENT' and r['human_review_required'] and 'to‘xtash hududi' in r['draft'] and 'to‘lov' in r['draft'])
     r=local('Здравствуйте самокат не выключается, показывает долг');check('russian urgent',r['route']=='URGENT' and 'Начисления' in r['draft'])
     r=local('Самокат не работает, я уже пополнил деньги\n[photo]\n[unsupported]');check('topup attachment',r['route']=='HUMAN_REVIEW' and r['attachment_unread'] and 'пополнению' in r['draft'])
     r=local('После поездки долг и промокод не сработал');check('debt + promo',r['route']=='HUMAN_REVIEW' and 'задолженности' in r['draft'] and 'промокод' in r['draft'])
@@ -3984,7 +3985,8 @@ def selftest():
             check('price local route '+expected,r is not None and r['route']=='AUTO_ANSWER' and r['verified_tariff'])
             check('price language '+expected,r['language']==expected and script_ok(r['draft'],expected))
             check('price exact '+expected,'790' in r['draft'] and '17 900' in r['draft'])
-            check('price no invented package validity '+expected,not re.search(r'24 (?:час|soat|соат)',r['draft']))
+            check('price 15-minute package '+expected,'8 900' in r['draft'])
+            check('price package validity 24h '+expected,bool(re.search(r'24 (?:час|soat|соат)',r['draft'])))
         check('price no extra API',USAGE['calls']==0)
         check('price topic distinct',run4_test_topic('samokatlar narxi qancha?')=='pricing')
         for q in ('Я пополнил баланс, сколько мне вернут?',
@@ -4325,8 +4327,11 @@ def templates118_test():
     assert entries[6]['answers']['uz_lat'].startswith('Assalomu alaykum!')
     assert entries[101]['answers']['ru'].startswith('Если приложение не позволяет завершить поездку')
     assert entries[116]['answers']['ru'].startswith('Если самокат не реагирует')
-    assert all((e['answers'][lang] is None or isinstance(e['answers'][lang],str))
-               for e in entries.values() for lang in ('ru','uz_lat','uz_cyr'))
+    # Templates store RU and UZ Latin; UZ Cyrillic customers get the Latin text.
+    assert all((e['answers'].get(lang) is None or isinstance(e['answers'][lang],str))
+               for e in entries.values() for lang in ('ru','uz_lat'))
+    assert all(template118_answer(n,e,'uz_cyr')==template118_answer(n,e,'uz_lat')
+               for n,e in entries.items())
     class NoLLM:
         pass
     # Deterministic price classification is guaranteed to select original #6.
@@ -4443,7 +4448,7 @@ def v1015_ticket2(send=False):
 def v1015_test():
     entries=template118_load()
     assert len(entries)==118
-    assert entries[1]['answers']['uz_cyr']
+    assert template118_answer(1,entries[1],'uz_cyr')
     assert entries[10]['status']=='transcribed'
     class NoLLM:pass
     cases=(
@@ -4457,7 +4462,11 @@ def v1015_test():
         r=template118_pick(NoLLM(),q,'customer: '+q,entries)
         assert r['number']==10,(q,r)
         assert r['language']==lang,(q,r)
-        assert r['draft']==entries[10]['answers'][lang],q
+        if lang=='uz_cyr':
+            # No Cyrillic template text exists: never send Latin text, hand off instead.
+            assert r['draft']=='' and r['human_review_required'],(q,r)
+            continue
+        assert r['draft']==template118_answer(10,entries[10],lang),q
         assert r['human_review_required'] and r['original_template'],q
     for q in (
         'Самокаты не работают?', 'Самокатлар қачон ишга тушади?',
@@ -4950,7 +4959,7 @@ def v1017_test():
     class NoLLM:
         pass
     r=template118_pick(NoLLM(),price,'customer: '+price,entries)
-    assert r['number']==6 and r['language']=='uz_cyr' and r['draft']==entries[6]['answers']['uz_cyr'],r
+    assert r['number']==6 and r['language']=='uz_cyr' and r['draft']=='' and r['human_review_required'],r
     assert r['human_review_required']
     assert detect_script('Самокатдаги Qr кодни сканер клолмаяпман нима килсам болади?','ru')=='uz_cyr'
     assert detect_script('Здравствуйте, сколько стоит пакет?','ru')=='ru'
@@ -4978,8 +4987,12 @@ def v1017_test():
     assert mechanical_ambiguity(technical)
     assert not v1017_close_eligibility(technical,{'number':10,'draft':entries[10]['answers']['ru'],
         'language':'ru','original_template':True,'risk_flags':{}},True,True)[0]
-    assert not v1017_close_eligibility(price,r,False,False)[0]
-    assert v1017_close_eligibility(price,r,True,False)[0]
+    assert not v1017_close_eligibility(price,r,True,False)[0]  # Cyrillic: no draft, operator handles it
+    latin_price='samokatlar narxi qancha?'
+    lr=template118_pick(NoLLM(),latin_price,'customer: '+latin_price,entries)
+    assert lr['number']==6 and lr['language']=='uz_lat' and lr['draft'],lr
+    assert not v1017_close_eligibility(latin_price,lr,False,False)[0]
+    assert v1017_close_eligibility(latin_price,lr,True,False)[0]
     assert not v1017_close_eligibility(money,mr,True,True)[0]
     assert not v1017_close_eligibility(status,sr,True,False)[0]
     assert v1017_snapshot([{'role':'customer','date':'today','text':'hi'}])!=v1017_snapshot(
