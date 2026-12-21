@@ -940,6 +940,46 @@
    "must": [
     "(?i:pauza)"
    ]
+  },
+  {
+   "id": "real_photo_rejected_ru",
+   "note": "Фото не принимается — сфотографировать самокат чётко",
+   "turn": [
+    "Не принимает фото, не могу завершить поездку"
+   ],
+   "expect": [
+    "reply",
+    "safety"
+   ],
+   "language": "ru",
+   "must": [
+    "фото|сфотограф"
+   ]
+  },
+  {
+   "id": "real_photo_three_times_ru",
+   "note": "Из реальных тикетов: трижды фотографировал — подключить оператора",
+   "turn": [
+    "Я 3 раза сфоткал и не получается завершить"
+   ],
+   "expect": [
+    "safety",
+    "operator"
+   ],
+   "must_not": [
+    "сфотографируйте"
+   ]
+  },
+  {
+   "id": "real_photo_contact_operator_uz",
+   "note": "Приложение пишет обратиться к оператору",
+   "turn": [
+    "Rasmni qabul qilmayapti, operatorga murojaat qiling deb chiqyapti"
+   ],
+   "expect": [
+    "safety",
+    "operator"
+   ]
   }
  ]
 }
