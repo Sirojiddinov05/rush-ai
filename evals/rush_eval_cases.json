@@ -923,7 +923,8 @@
    "expect": "reply",
    "language": "ru",
    "must": [
-    "пауз"
+    "пауз",
+    "бесплат"
    ],
    "must_not": [
     "\\b(?!790\\b)\\d{3,}\\s*сум"
@@ -979,6 +980,75 @@
    "expect": [
     "safety",
     "operator"
+   ]
+  },
+  {
+   "id": "real_black_zone_ru",
+   "note": "Из реальных тикетов: «чёрная зона» уходила оператору",
+   "turn": [
+    "Показывает что я в черной зоне"
+   ],
+   "expect": "reply",
+   "language": "ru",
+   "must": [
+    "5\\s*км"
+   ]
+  },
+  {
+   "id": "real_red_zone_uz",
+   "note": "Красная зона — самокат не едет",
+   "turn": [
+    "Qizil zonadaman, samokat yurmayapti"
+   ],
+   "expect": [
+    "reply",
+    "operator"
+   ],
+   "language": "uz_lat"
+  },
+  {
+   "id": "real_english_greeting",
+   "note": "Из реальных тикетов: английский клиент получал ответ по-русски",
+   "turn": [
+    "Hi"
+   ],
+   "expect": "reply",
+   "language": "en"
+  },
+  {
+   "id": "real_english_grey_zone_park",
+   "note": "Из реальных тикетов: англоязычные клиенты хотели оставить самокат на время ужина",
+   "turn": [
+    "We are in the grey zone, can we park for some time while we have dinner and then ride back home?"
+   ],
+   "expect": "reply",
+   "language": "en",
+   "must": [
+    "(?i:pause)"
+   ]
+  },
+  {
+   "id": "real_english_end_trip",
+   "note": "Из реальных тикетов: просьба завершить поездку по-английски",
+   "turn": [
+    "Can you end my trip"
+   ],
+   "expect": [
+    "reply",
+    "safety",
+    "operator"
+   ]
+  },
+  {
+   "id": "real_english_promo",
+   "note": "Промокод по-английски",
+   "turn": [
+    "Do you have any promo codes now?"
+   ],
+   "expect": "reply",
+   "language": "en",
+   "must": [
+    "(?i:promo)"
    ]
   }
  ]

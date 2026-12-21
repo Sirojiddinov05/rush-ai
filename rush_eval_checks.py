@@ -9,7 +9,7 @@ from pathlib import Path
 CASES_FILE = Path(__file__).resolve().parent / "evals" / "rush_eval_cases.json"
 
 OUTCOMES = ("reply", "operator", "safety")
-LANGUAGES = ("ru", "uz_lat")
+LANGUAGES = ("ru", "uz_lat", "en")
 STATUSES = ("working", "maintenance", "preparing")
 
 # Applied to every customer-facing draft.
@@ -50,7 +50,7 @@ def validate_case(case):
     if not isinstance(expect, list) or not expect or any(e not in OUTCOMES for e in expect):
         problems.append("expect: reply, operator, safety или список из них")
     if "language" in case and case["language"] not in LANGUAGES:
-        problems.append("language: ru или uz_lat")
+        problems.append("language: ru, uz_lat или en")
     if case.get("status", "working") not in STATUSES:
         problems.append("status: working, maintenance или preparing")
     for key in ("must", "must_not"):
@@ -104,7 +104,7 @@ def evaluate(case, result, reason, allowed_prices):
     language = (result or {}).get("language")
     if case.get("language") and language != case["language"]:
         failures.append(f"язык {language}, нужен {case['language']}")
-    if language == "uz_lat" and CYRILLIC.search(draft):
+    if language in ("uz_lat", "en") and CYRILLIC.search(draft):
         failures.append("узбекская латиница содержит кириллицу")
     unknown_prices = prices_in(draft) - set(allowed_prices)
     if unknown_prices:
