@@ -2,6 +2,8 @@ import json
 from datetime import datetime
 from pathlib import Path
 
+from rush_config import CONFIG
+
 options = {"1": ("working", "Работает"),
            "2": ("maintenance", "Улучшение сервиса"),
            "3": ("preparing", "Подготовка к запуску")}
@@ -16,6 +18,6 @@ if choice in options:
     pending = path.with_suffix(".tmp")
     pending.write_text(json.dumps(record, ensure_ascii=False) + "\n", encoding="utf-8")
     pending.replace(path)
-    print(f"Статус сохранён на 48 часов — {label}")
+    print(f"Статус сохранён на {CONFIG['status_valid_hours']} ч — {label}")
 elif choice:
     print("Выбери 1, 2 или 3.")

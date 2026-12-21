@@ -6,7 +6,9 @@ from importlib.metadata import version
 import keyring
 from openai import OpenAI, APIError
 
-MODEL = "gpt-6-luna"
+from rush_config import CONFIG
+
+MODEL = CONFIG["model"]
 
 def report_error(exc, key):
     response = getattr(exc, "response", None)

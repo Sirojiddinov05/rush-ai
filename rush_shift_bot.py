@@ -3,6 +3,8 @@ import json
 import re
 import time
 
+from rush_config import CONFIG
+
 COMMANDS = [
     {"command": "add_operator", "description": "Добавить оператора"},
     {"command": "shift", "description": "Посмотреть или сменить дежурного"},
@@ -43,7 +45,7 @@ class ShiftBot:
             return
         context = msg.get("reply_to_message", {})
         previous = context.get("text", "")
-        if text.casefold() == "да" and context.get("from", {}).get("username", "").lower() == "sirojiddin_servicebot":
+        if text.casefold() == "да" and context.get("from", {}).get("username", "").lower() == CONFIG["telegram_bot"].lower():
             lines = previous.splitlines()
             if lines and lines[-1].startswith("/add_operator "):
                 text = lines[-1]
@@ -77,7 +79,7 @@ class ShiftBot:
                 return
             target, name = int(match[1]), match[2].strip()
             key = self.key(name)
-            if len(key) < 2 or key == "ai_support":
+            if len(key) < 2 or key == self.key(CONFIG["ai_account"]):
                 self.send(cid, "Введите имя человека из поля «Исполнитель» в Rush.")
                 return
             if key in operators or any(r["chat_id"] == target for r in operators.values()):

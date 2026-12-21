@@ -3,7 +3,11 @@ import sys
 
 import keyring
 
+from rush_config import CONFIG
+
 SERVICE = "RushAI"
+MODEL = CONFIG["model"]
+AI_ACCOUNT = CONFIG["ai_account"]
 
 
 def clipboard_key_problem(value):
@@ -62,7 +66,7 @@ def replace_openai_key():
     try:
         with OpenAI(api_key=api_key, timeout=30, max_retries=0) as client:
             try:
-                probe(client, "gpt-6-luna")
+                probe(client, MODEL)
             except APIError as exc:
                 if getattr(exc, "status_code", None) != 400:
                     raise
@@ -71,9 +75,9 @@ def replace_openai_key():
                 print("Сервер API:", urlsplit(str(client.base_url)).hostname)
                 print("Проверка ответа модели:")
                 report_error(exc, api_key)
-                print("Проверка доступа к gpt-6-luna с тем же введённым ключом:")
+                print(f"Проверка доступа к {MODEL} с тем же введённым ключом:")
                 try:
-                    client.models.retrieve("gpt-6-luna")
+                    client.models.retrieve(MODEL)
                     print("Доступ к описанию модели: OK")
                 except APIError as lookup:
                     report_error(lookup, api_key)
@@ -83,7 +87,7 @@ def replace_openai_key():
     except APIError as exc:
         raise SystemExit(diagnostic(exc, api_key)) from None
     keyring.set_password(SERVICE, "OPENAI_API_KEY", api_key)
-    print("Ключ проверен на gpt-6-luna и сохранён в Windows.")
+    print(f"Ключ проверен на {MODEL} и сохранён в Windows.")
 
 
 def main():
@@ -92,10 +96,10 @@ def main():
         return
     print("Rush AI | Windows Credential Manager")
     api_key = getpass("Ключ OpenAI (Enter — оставить текущий): ").strip()
-    password = getpass("Пароль Rush для ai_support (Enter — оставить текущий): ")
+    password = getpass(f"Пароль Rush для {AI_ACCOUNT} (Enter — оставить текущий): ")
     token = getpass("Токен Telegram для уведомлений (Enter — пропустить): ").strip()
     if password:
-        keyring.set_password("RushAI.ai_support", "ai_support", password)
+        keyring.set_password(f"RushAI.{AI_ACCOUNT}", AI_ACCOUNT, password)
     credentials = {"OPENAI_API_KEY": api_key, "RUSH_TG_BOT_TOKEN": token}
     for name, value in credentials.items():
         if value:

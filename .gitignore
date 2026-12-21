@@ -29,3 +29,6 @@
 !/.github/
 !/.github/workflows/
 !/.github/workflows/tests.yml
+!/rush_config.py
+!/rush_config.json
+!/rush_log.py

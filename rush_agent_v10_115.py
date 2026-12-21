@@ -20,11 +20,12 @@ except ImportError:
 
 
 ROOT=Path(__file__).resolve().parent
-MODEL='gpt-6-luna'
+from rush_config import CONFIG
+MODEL=CONFIG['model']
 URL='https://admin.rush.uz/tickets'
 PROFILE=ROOT/'rush_browser_profile_ai_support'
-AI_OWNER = 'ai_support'
-DEFAULT_HUMAN_OWNER = 'Sirojiddinov Sirojiddin'
+AI_OWNER = CONFIG['ai_account']
+DEFAULT_HUMAN_OWNER = CONFIG['default_operator']
 MAX_API_CALLS=min(15,max(1,int(os.getenv('RUSH_MAX_API_CALLS','15'))))
 
 
@@ -32,7 +33,7 @@ USAGE={'input':0,'output':0,'calls':0}
 # Current operational status is a time-limited, manually confirmed fact.
 # It MUST NOT be inferred from historical operator messages or model output.
 SERVICE_FILE=ROOT/'rush_service_status.json'
-STATUS_VALID_HOURS=48
+STATUS_VALID_HOURS=CONFIG['status_valid_hours']
 
 def load_service_status(path=None, now=None):
     path=path or SERVICE_FILE
@@ -192,7 +193,7 @@ def rush_request_clock():
     return datetime.now(timezone(timedelta(hours=5))).strftime('%Y-%m-%d %H:%M:%S')
 
 
-RUSH_TURN_API_LIMIT = 7
+RUSH_TURN_API_LIMIT = CONFIG['max_api_calls_per_reply']
 RUSH_TURN_API = ContextVar('rush_turn_api', default=None)
 
 
@@ -1374,6 +1375,38 @@ def selftest():
     fake=FakePage('Existing draft');filled,reason=stage_fill_without_send(fake,'New draft')
     check('stage never overwrites existing text',not filled and fake.field.value=='Existing draft' and not fake.field.fills)
     check('no API calls',USAGE['calls']==0)
+    import rush_config, rush_log
+    with tempfile.TemporaryDirectory() as tmp:
+        cfg=Path(tmp)/'rush_config.json'
+        check('config defaults without file',rush_config.load(cfg)==rush_config.DEFAULTS)
+        cfg.write_text(json.dumps({'default_operator':'Nosir'}),encoding='utf-8')
+        check('config partial override',rush_config.load(cfg)=={**rush_config.DEFAULTS,'default_operator':'Nosir'})
+        for bad in ({'modle':'x'},{'max_api_calls_per_reply':0},{'max_api_calls_per_reply':True},
+                    {'model':''},{'price_input_per_m':-1},[]):
+            cfg.write_text(json.dumps(bad),encoding='utf-8')
+            try:rush_config.load(cfg);rejected=False
+            except SystemExit:rejected=True
+            check('config rejects '+json.dumps(bad),rejected)
+        cfg.write_text('{broken',encoding='utf-8')
+        try:rush_config.load(cfg);rejected=False
+        except SystemExit:rejected=True
+        check('config rejects broken JSON',rejected)
+    check('shipped config equals defaults',rush_config.load()==rush_config.DEFAULTS)
+    with tempfile.TemporaryDirectory() as tmp:
+        folder=Path(tmp)
+        log=rush_log._DailyLog(folder)
+        log.write('one\ntw');log.write('o\n\nthree\n')
+        text=next(folder.glob('rush_*.log')).read_text(encoding='utf-8').split('\n')
+        check('log stamps each line once',[re.sub(r'^\d\d:\d\d:\d\d ','',x) for x in text]==['one','two','','three',''])
+        check('log line has time',bool(re.match(r'\d\d:\d\d:\d\d one$',text[0])))
+        log.file.close()
+        today=datetime(2026,12,21).date()
+        for day in ('2026-12-01','2026-12-07','2026-12-08','2026-12-21'):
+            (folder/f'rush_{day}.log').write_text('x',encoding='utf-8')
+        (folder/'notes.log').write_text('x',encoding='utf-8')
+        rush_log.remove_old_logs(folder,14,today=today)
+        left=sorted(x.name for x in folder.iterdir())
+        check('old logs removed, recent kept',left==['notes.log','rush_2026-12-07.log','rush_2026-12-08.log','rush_2026-12-21.log'])
     print(f'Rush AI v10.13: {len(checks)} локальных проверок пройдены; API и Chrome не использовались.')
 
 
@@ -1771,11 +1804,12 @@ def rush_live_record(response):
     cost = None
     if (isinstance(input_tokens, int) and isinstance(output_tokens, int)
             and isinstance(cached, int) and 0 <= cached <= input_tokens <= 272000
-            and (model == 'gpt-6-luna' or model.startswith('gpt-6-luna-'))
+            and (model == MODEL or model.startswith(MODEL + '-'))
             and getattr(response, 'service_tier', None) in (None, 'default', 'standard')
             and not getattr(details, 'cache_write_tokens', 0)):
-        cost = str(((input_tokens-cached)*Decimal('0.10') +
-                    cached*Decimal('0.01') + output_tokens*Decimal('0.50')) / 1000000)
+        cost = str(((input_tokens-cached)*Decimal(str(CONFIG['price_input_per_m'])) +
+                    cached*Decimal(str(CONFIG['price_cached_input_per_m'])) +
+                    output_tokens*Decimal(str(CONFIG['price_output_per_m']))) / 1000000)
     record = (response.id, datetime.now(RUN4_TZ).date().isoformat(),
               model, input_tokens, cached, output_tokens, cost)
     with closing(sqlite3.connect(ROOT / 'rush_live_usage.sqlite3')) as db, db:
