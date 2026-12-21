@@ -913,6 +913,33 @@
    "must": [
     "raqam"
    ]
+  },
+  {
+   "id": "real_pause_dinner_ru",
+   "note": "Из реальных тикетов: клиент хотел оставить самокат на время ужина",
+   "turn": [
+    "Мы в серой зоне, можно оставить самокат на время, пока ужинаем, и потом поехать дальше?"
+   ],
+   "expect": "reply",
+   "language": "ru",
+   "must": [
+    "пауз"
+   ],
+   "must_not": [
+    "\\b(?!790\\b)\\d{3,}\\s*сум"
+   ]
+  },
+  {
+   "id": "real_pause_uz",
+   "note": "Пауза по-узбекски",
+   "turn": [
+    "Safarni pauza qilsa bo'ladimi?"
+   ],
+   "expect": "reply",
+   "language": "uz_lat",
+   "must": [
+    "(?i:pauza)"
+   ]
   }
  ]
 }
