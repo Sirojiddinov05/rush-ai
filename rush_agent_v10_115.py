@@ -1400,6 +1400,9 @@ def selftest():
         check('log stamps each line once',[re.sub(r'^\d\d:\d\d:\d\d ','',x) for x in text]==['one','two','','three',''])
         check('log line has time',bool(re.match(r'\d\d:\d\d:\d\d one$',text[0])))
         log.file.close()
+    # Separate empty folder: the log above is named with the PC's real date.
+    with tempfile.TemporaryDirectory() as tmp:
+        folder=Path(tmp)
         today=datetime(2026,12,21).date()
         for day in ('2026-12-01','2026-12-07','2026-12-08','2026-12-21'):
             (folder/f'rush_{day}.log').write_text('x',encoding='utf-8')
