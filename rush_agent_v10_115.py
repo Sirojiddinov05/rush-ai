@@ -212,7 +212,7 @@ class RushTurnBudgetExceeded(RuntimeError):
 
 
 def ask(client, instructions, data, max_tokens=350, *, effort='none'):
-    if MODE_ARG != 'rush-live' and USAGE['calls']>=MAX_API_CALLS:
+    if MODE_ARG not in ('rush-live', 'evals') and USAGE['calls']>=MAX_API_CALLS:
         raise RuntimeError('Достигнут лимит запросов OpenAI на запуск')
     turn = RUSH_TURN_API.get()
     if turn is not None and USAGE['calls'] - turn[1] >= RUSH_TURN_API_LIMIT:
@@ -1451,6 +1451,19 @@ def selftest():
         rush_log.remove_old_logs(folder,14,today=today)
         left=sorted(x.name for x in folder.iterdir())
         check('old logs removed, recent kept',left==['notes.log','rush_2026-12-07.log','rush_2026-12-08.log','rush_2026-12-21.log'])
+    import rush_eval_checks
+    eval_cases={c['id']:c for c in rush_eval_checks.load_cases()}
+    check('eval cases file valid',len(eval_cases)>=30)
+    allowed={790,8900,17900}
+    check('eval accepts correct price',rush_eval_checks.evaluate(eval_cases['price_minute_ru'],
+          {'draft':'Минута стоит 790 сум.','language':'ru'},None,allowed)==('reply',[]))
+    check('eval rejects invented price',rush_eval_checks.evaluate(eval_cases['price_minute_ru'],
+          {'draft':'Минута стоит 990 сум.','language':'ru'},None,allowed)[1]!=[])
+    check('eval rejects refund promise',any('вернуть' in x for x in rush_eval_checks.evaluate(eval_cases['refund_balance'],
+          {'draft':'Хорошо, мы вернём деньги на карту.','language':'ru'},None,allowed)[1]))
+    check('eval wants handoff',rush_eval_checks.evaluate(eval_cases['double_charge'],{},'Двойное списание',allowed)==('operator',[]))
+    check('eval catches wrong language',rush_eval_checks.evaluate(eval_cases['price_30_uz_cyr'],
+          {'draft':'30 дақиқалик пакет 17 900 сўм.','language':'uz_cyr'},None,allowed)[1]!=[])
     print(f'Rush AI v10.13: {len(checks)} локальных проверок пройдены; API и Chrome не использовались.')
 
 
