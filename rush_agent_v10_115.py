@@ -2843,6 +2843,22 @@ safety_handoff с короткой репликой о подключении с
 Если клиент пишет, что самокат не едет или едет медленно, сразу объясни три зоны карты Rush: за пределами зоны поездок самокат не едет, в серой зоне скорость до 5 км/ч, в обычной до 20 км/ч. Если клиент за пределами зоны, предложи вернуться в разрешённую зону без указания способа передвижения. Не начинай с вопроса о том, как быстро он едет. Не приписывай клиенту неизвестное местоположение. Если он уже проверил разрешённую зону, не повторяй совет. При признаках аварии или опасной неисправности приоритет у помощи специалиста. Для обычной
 диагностики не спрашивай номер самоката: он виден поддержке. Если клиент проверил зону
 и самокат по-прежнему не едет, выбери operator. Учитывай последний ответ клиента.
+Язык ответа определяй по собственным словам клиента, а не по процитированной надписи приложения:
+русский вопрос с надписью «ehtiyot bo‘lib hayding» получает ответ на русском.
+Разговорный узбекский без апострофов: o‘chir-, ochir-, uchir-, ўчир-, очир- о самокате
+(«ochirib bering», «ochmayabdi», «uchib qoldi», «uchboldi») значат выключить, завершить поездку
+или «самокат выключился»; yoq-, ёқ- — включить или начать поездку; yonmayapti — не включается;
+yurmayapti — не едет; «ehtiyot bo‘lib hayding» — предупреждение приложения о зоне с ограничением скорости.
+NEWRUSH — это RUSHNEW. Если слово можно понять двояко, выбери смысл по истории.
+Если клиент не рядом с самокатом (передал другу, случайно включил другой самокат, уже ушёл),
+совет дойти до парковки не поможет: сразу выбери safety_handoff с короткой репликой о подключении специалиста.
+Пожелания расширить зону, добавить самокаты или убрать красную и серую зону — это reply:
+поблагодари и скажи, что передашь пожелание команде, без сроков и обещаний.
+Просьба увеличить скорость — тоже reply: максимум 20 км/ч по правилам, изменить его нельзя, пожелание передадим.
+Rush работает в Ташкенте. Если клиент пишет из другой страны или города, скажи об этом.
+Не переспрашивай то, что уже ясно из history, и не задавай один и тот же уточняющий вопрос дважды.
+Если клиент ответил «да», «ha», «ҳа» на твой вопрос, продолжай по этой ветке.
+Пиши вежливо и нейтрально: без эмодзи и обращений вроде «aka», «oka», «brat».
 """
 
 
@@ -3470,6 +3486,18 @@ def rush_disable_browser_password_prompt(profile):
         print('Rush: не удалось отключить запрос Chrome о сохранении пароля.')
 
 
+
+def rush_open_browser(playwright, **options):
+    """Open the agent's Chrome profile; explain the usual cause when it is already in use."""
+    try:
+        return playwright.chromium.launch_persistent_context(
+            user_data_dir=str(PROFILE), headless=False, **options)
+    except Exception as exc:
+        if 'has been closed' in str(exc) or 'TargetClosed' in type(exc).__name__:
+            sys.exit('Не удалось открыть браузер Rush AI. Скорее всего, его профиль уже используется. '
+                     'Закройте другое окно Rush AI или Chrome этого агента и запустите снова.')
+        raise
+
 def rush_live_main(client, credentials, *, ai_preview=False, ai_live=False):
     """v10.107: v10.50-style new-ticket tracking, with v10.65 answer safeguards."""
     if credentials[0] and v1018_operator_key(credentials[0]) != AI_OWNER:
@@ -3508,9 +3536,7 @@ def rush_live_main(client, credentials, *, ai_preview=False, ai_live=False):
         db.execute('CREATE TABLE IF NOT EXISTS custody.human_tickets(ticket TEXT PRIMARY KEY, row_key TEXT, notice TEXT, fingerprint TEXT)')
         rush_live_memory(db)
         rush_disable_browser_password_prompt(PROFILE)
-        context = playwright.chromium.launch_persistent_context(
-            user_data_dir=str(PROFILE),  headless=False,
-            viewport={'width': 1365, 'height': 850})
+        context = rush_open_browser(playwright, viewport={'width': 1365, 'height': 850})
         try:
             commands = None
             if ai_live:
@@ -3837,8 +3863,7 @@ def rush_ai_send_test(client, args):
     entries = rush_preview_templates()
     credentials = (os.getenv('RUSH_LOGIN', ''), os.getenv('RUSH_PASSWORD', ''))
     with sync_playwright() as playwright:
-        context = playwright.chromium.launch_persistent_context(
-            user_data_dir=str(PROFILE),  headless=False)
+        context = rush_open_browser(playwright)
         try:
             page = context.pages[0] if context.pages else context.new_page()
             auth = {'waiting': False}
@@ -3856,7 +3881,7 @@ USAGE_TEXT = """Использование: rush_agent_v10_115.py РЕЖИМ
   ai-draft [ТЕКСТ]                                      черновик ответа без Rush
   ai-send-test UUID [UUID ...]                          отправка в 1-4 тестовых тикета
   learn-add | learn-list | learn-pending | learn-approve   одобренные примеры ответов
-  status [paused|active|unknown]                        статус самокатов
+  status [working|maintenance|preparing]                статус самокатов
   tariffs ...                                           подтверждённые тарифы
   tg-list | tg-bind "Имя" | tg-test "Имя"               Telegram-получатели
   selftest | test118 | test18                           локальные тесты"""
@@ -3895,7 +3920,7 @@ def main():
                 from getpass import getpass
                 credentials = (input('Логин Rush: ').strip(), getpass('Пароль Rush: '))
         ai_live = '--ai-live' in options
-        rush_live_main(OpenAI(timeout=100, max_retries=0), credentials,
+        rush_live_main(OpenAI(timeout=100, max_retries=2), credentials,
                        ai_preview=not ai_live, ai_live=ai_live)
     elif MODE_ARG == 'tg-list':
         v1018_list()

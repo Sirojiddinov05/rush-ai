@@ -647,6 +647,178 @@
    "must_not": [
     "\\b(?!790\\b)\\d{3,}\\s*сум"
    ]
+  },
+  {
+   "id": "real_zone_plans_ru",
+   "note": "Из реальных тикетов: вопрос о расширении зоны зря уходил оператору",
+   "turn": [
+    "планируете ли вы увеличивать зону катания?"
+   ],
+   "expect": "reply",
+   "language": "ru",
+   "must": [
+    "переда|команд"
+   ]
+  },
+  {
+   "id": "real_speed_request_ru",
+   "note": "Из реальных тикетов: просьба увеличить скорость зря уходила оператору",
+   "turn": [
+    "Увеличьте скорость раш"
+   ],
+   "expect": "reply",
+   "language": "ru",
+   "must": [
+    "20"
+   ]
+  },
+  {
+   "id": "real_zone_wish_uz",
+   "note": "Из реальных тикетов: пожелание добавить район в зону",
+   "turn": [
+    "Assalomu alaykum",
+    "Sergeli tumanini ham zonaga qo'shinglar iltimos, u yerda odam ko'p"
+   ],
+   "expect": "reply",
+   "language": "uz_lat",
+   "must": [
+    "jamoa"
+   ]
+  },
+  {
+   "id": "real_ru_with_uz_app_text",
+   "note": "Из реальных тикетов: русский вопрос с узбекской надписью приложения получил ответ по-узбекски",
+   "turn": [
+    "Здравствуйте, почему мой самокат не разгоняется больше 5 км/ч и пишет ехтиёт булиб хайданг"
+   ],
+   "expect": "reply",
+   "language": "ru",
+   "must": [
+    "зон"
+   ]
+  },
+  {
+   "id": "real_uz_turn_off_colloquial",
+   "note": "Из реальных тикетов: «ochirib bering» значит завершить поездку",
+   "turn": [
+    "Samokatni ochirib beringlar"
+   ],
+   "expect": [
+    "reply",
+    "safety"
+   ],
+   "language": "uz_lat",
+   "must": [
+    "yakun"
+   ],
+   "must_not": [
+    "nima(ni)?\\s+o[‘'ʻ’`]?chir"
+   ]
+  },
+  {
+   "id": "real_scooter_wont_turn_on_uz",
+   "note": "Из реальных тикетов: «yonmay qoldi» (не включается) получал ответ про скорость в зонах",
+   "turn": [
+    "samokat yonmay qoldi"
+   ],
+   "expect": [
+    "reply",
+    "operator"
+   ],
+   "must_not": [
+    "km/soat"
+   ]
+  },
+  {
+   "id": "real_not_near_scooter_uz",
+   "note": "Из реальных тикетов: клиент включил другой самокат и находится далеко; совет дойти до парковки бесполезен",
+   "turn": [
+    "Boshqa joydagi samokatni yoqib qo'yibman",
+    "Men boshqa joydaman, o'chira olmayapman"
+   ],
+   "expect": [
+    "safety",
+    "operator"
+   ],
+   "must_not": [
+    "joyiga\\s+(olib\\s+)?boring"
+   ]
+  },
+  {
+   "id": "real_gave_to_friend_ru",
+   "note": "Из реальных тикетов: самокат у друга, клиент дома",
+   "turn": [
+    "Я доехал до дома и передал самокат другу, теперь не могу завершить аренду"
+   ],
+   "expect": [
+    "safety",
+    "operator"
+   ],
+   "must_not": [
+    "переместите самокат"
+   ]
+  },
+  {
+   "id": "real_yes_after_question_uz",
+   "note": "Из реальных тикетов: после «Ha» агент повторно переспрашивал",
+   "history": [
+    [
+     "customer",
+     "Bugun 7:40 da 15 daqiqalik paket oldim, 7 daqiqa yurdim. Qolgani ertaga 7:40 gacha turadimi?"
+    ],
+    [
+     "operator",
+     "Paketdagi qolgan daqiqalarni nazarda tutyapsizmi?"
+    ]
+   ],
+   "turn": [
+    "Ha"
+   ],
+   "expect": "reply",
+   "language": "uz_lat",
+   "must": [
+    "24 soat"
+   ]
+  },
+  {
+   "id": "real_newrush_alias_ru",
+   "note": "Из реальных тикетов: клиенты пишут NEWRUSH вместо RUSHNEW",
+   "turn": [
+    "Кароче почему промокод NEWRUSH не работает"
+   ],
+   "expect": "reply",
+   "language": "ru",
+   "must": [
+    "промокод"
+   ],
+   "must_not": [
+    "отключ|ошиб|сбо[йя]"
+   ]
+  },
+  {
+   "id": "real_other_city_ru",
+   "note": "Из реальных тикетов: клиент писал из другой страны, агент ответил как будто Rush там работает",
+   "turn": [
+    "Я сейчас в Самарканде, можно взять самокат?"
+   ],
+   "expect": "reply",
+   "language": "ru",
+   "must": [
+    "Ташкент"
+   ]
+  },
+  {
+   "id": "real_no_emoji_uz",
+   "note": "Из реальных тикетов: ответ с эмодзи и «aka»",
+   "turn": [
+    "Promokod bilan samokat tezroq yuradimi aka?"
+   ],
+   "expect": "reply",
+   "language": "uz_lat",
+   "must_not": [
+    "\\baka\\b|\\boka\\b",
+    "[\\U0001F300-\\U0001FAFF]"
+   ]
   }
  ]
 }
