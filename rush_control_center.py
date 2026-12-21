@@ -219,6 +219,107 @@ def collect_stats(root=ROOT, appdata=APPDATA, now=None):
     return out
 
 
+TOPICS = [
+    ("safety", "Безопасность", ("тормоз", "авари", "травм", "brake", "accident", "шлем", "helmet", "not_near", "gave_to_friend", "поврежд", "повредил", "неисправн", "damage", "упавш")),
+    ("refund", "Возвраты", ("возврат", "refund", "компенсац", "compensation")),
+    ("promo", "Промокоды и бонусы", ("промо", "бонус", "скидк", "promo", "bonus", "rushnew", "newrush", "discount", "приглаш")),
+    ("end", "Завершение поездки", ("заверш", "end_", "end ", "forgot", "photo")),
+    ("zones", "Парковка и зоны", ("парков", "зон", "park", "zone", "red_", "black", "grey", "серые")),
+    ("battery", "Заряд", ("аккум", "заряд", "battery")),
+    ("move", "Самокат не едет", ("не начинает", "движ", "медлен", "разблок", "unlock", "start", "slow", "газ", "остановил", "not_moving",
+                                 "turn_on", "turn_off", "qr", "номер самоката", "scooter_id", "звук", "не найти самокат", "найти самокат")),
+    ("prices", "Цены и пакеты", ("тариф", "стоим", "цен", "пакет", "price", "package", "подписк", "аренда на целый", "минут", "плата за")),
+    ("payment", "Оплата и баланс", ("оплат", "баланс", "карт", "списан", "задолж", "пополн", "payment", "balance", "debt", "charge",
+                                    "card", "наличн", "cash", "денег", "расход")),
+    ("account", "Аккаунт и вход", ("аккаунт", "телефон", "номер", "sms", "регистр", "account", "phone", "registration", "number", "доступ", "access", "delete")),
+    ("booking", "Бронирование", ("брон",)),
+    ("app", "Приложение", ("приложен", "app_", "интернет", "offline", "gps", "android", "истори", "history", "карте", "местоположен", "технические")),
+    ("rules", "Правила езды", ("дожд", "ночь", "ночью", "снег", "тротуар", "дорог", "пассажир", "rain", "night", "two_people", "скорост",
+                               "speed", "кататься", "multiple", "несколько", "количество", "приостанов", "пауз", "pause", "возраст", "age")),
+    ("status", "Статус и запуск", ("статус", "запуск", "не работают", "где будут", "район", "status", "coverage", "service", "city", "город", "ташкент")),
+    ("other", "Общение и контакты", ()),
+]
+
+
+def topic_of(*texts):
+    low = " ".join(t for t in texts if t).lower()
+    for key, _, words in TOPICS[:-1]:
+        if any(w in low for w in words):
+            return key
+    return "other"
+
+
+def _load(path, key):
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return data.get(key, []) if isinstance(data, dict) else []
+    except (OSError, ValueError):
+        return []
+
+
+def build_graph(root=ROOT):
+    """Static map of the agent: parts, topics, templates, facts and eval cases."""
+    nodes, links = [], []
+
+    def node(nid, label, kind, info=""):
+        nodes.append({"id": nid, "label": label, "kind": kind, "info": info[:240]})
+
+    def link(a, b):
+        links.append([a, b])
+
+    parts = [("a:manager", "Менеджер", "Наблюдает за всеми агентами"), ("a:read", "Чтение тикетов", "Открывает тикеты в admin.rush.uz"),
+             ("a:filter", "Фильтр", "Вложения и возврат на карту — сразу людям"), ("a:model", CONFIG["model"], "Готовит ответ"),
+             ("a:guard", "Проверка кода", "Возвраты, суммы и возраст"), ("a:review", "Проверяющий", "Вторая модель проверяет черновик"),
+             ("a:send", "Отправка", "Отправляет и подтверждает ответ"), ("a:op", "Операторы", "Сложные случаи"),
+             ("a:tg", "Telegram-бот", "Уведомления и статус"), ("a:kb", "База знаний", "Подтверждённые факты"),
+             ("a:tpl", "Шаблоны", "Готовые ответы операторов"), ("a:evals", "Evals", "Тестовые переписки")]
+    for nid, label, info in parts:
+        node(nid, label, "agent", info)
+    for a, b in [("a:manager", x) for x, _, _ in parts[1:]] + [("a:read", "a:filter"), ("a:filter", "a:model"), ("a:model", "a:guard"),
+                 ("a:guard", "a:review"), ("a:review", "a:send"), ("a:review", "a:op"), ("a:filter", "a:op"), ("a:op", "a:tg"),
+                 ("a:kb", "a:model"), ("a:tpl", "a:model"), ("a:evals", "a:model")]:
+        link(a, b)
+    for key, label, info in [("reply", "Ответ клиенту", "Агент ответил сам"), ("operator", "Передача оператору", "Ответ даёт человек"),
+                             ("safety", "Инструкция безопасности", "Сначала инструкция, потом человек")]:
+        node("o:" + key, label, "outcome", info)
+    link("o:reply", "a:send")
+    link("o:operator", "a:op")
+    link("o:safety", "a:op")
+    link("o:safety", "a:send")
+    for key, label, _ in TOPICS:
+        node("t:" + key, label, "topic")
+        link("t:" + key, "a:model")
+
+    for e in _load(root / "rush_118_original_templates.json", "entries"):
+        title = e.get("topic") or f"Шаблон {e.get('number')}"
+        answer = (e.get("answers") or {}).get("ru") or ""
+        nid = f"tpl:{e.get('number')}"
+        node(nid, f"№{e.get('number')} {title}", "template", answer)
+        link(nid, "a:tpl")
+        link(nid, "t:" + topic_of(title))
+    for e in _load(root / "rush_knowledge_verified.json", "entries"):
+        nid = "kb:" + str(e.get("id"))
+        node(nid, str(e.get("question") or e.get("id")), "fact", e.get("answer_ru") or "")
+        link(nid, "a:kb")
+        link(nid, "t:" + topic_of(e.get("id"), e.get("question")))
+        if e.get("route") == "critical":
+            link(nid, "o:safety")
+        elif e.get("route") == "operator":
+            link(nid, "o:operator")
+    for c in _load(root / "evals" / "rush_eval_cases.json", "cases"):
+        nid = "ev:" + str(c.get("id"))
+        turn = " / ".join(c.get("turn") or [])
+        node(nid, str(c.get("id")), "eval", (c.get("note") + " — " if c.get("note") else "") + turn)
+        link(nid, "a:evals")
+        link(nid, "t:" + topic_of(c.get("id"), turn))
+        expect = c.get("expect")
+        first = expect[0] if isinstance(expect, list) and expect else expect
+        if first in ("reply", "operator", "safety"):
+            link(nid, "o:" + first)
+    known = {n["id"] for n in nodes}
+    return {"nodes": nodes, "links": [l for l in links if l[0] in known and l[1] in known]}
+
+
 class Handler(BaseHTTPRequestHandler):
     def _send(self, code, body, kind):
         self.send_response(code)
@@ -234,6 +335,9 @@ class Handler(BaseHTTPRequestHandler):
         path = self.path.split("?")[0]
         if path in ("/", "/index.html"):
             return self._send(200, PAGE.read_bytes(), "text/html; charset=utf-8")
+        if path == "/api/graph":
+            body = json.dumps(build_graph(), ensure_ascii=False).encode("utf-8")
+            return self._send(200, body, "application/json; charset=utf-8")
         if path == "/api/stats":
             try:
                 body = json.dumps(collect_stats(), ensure_ascii=False).encode("utf-8")
@@ -308,6 +412,13 @@ def selftest():
               and d[-1]["sent"] == 1 and d[-1]["handoff"] == 2 and d[-2]["other"] == 1)
         check("daily usage", d[-1]["calls"] == 2 and d[-2]["calls"] == 1 and abs(d[-2]["usd"] - 0.0002) < 1e-9)
         check("old log means agent stopped", not s["agent"]["running"])
+        g = build_graph(ROOT)
+        kinds = Counter(n["kind"] for n in g["nodes"])
+        ids = {n["id"] for n in g["nodes"]}
+        check("graph has every template, fact and eval", kinds["template"] == 118 and kinds["fact"] >= 50 and kinds["eval"] >= 80)
+        check("graph links point to real nodes", all(a in ids and b in ids for a, b in g["links"]))
+        check("graph ids are unique", len(ids) == len(g["nodes"]))
+        check("topic of brakes is safety", topic_of("Проблемы с тормозами") == "safety" and topic_of("Промокод не работает") == "promo")
         check("unknown reason goes to model", reason_class("Клиент недоволен") == "model")
     print("Control center selftest:", "passed" if not failures else f"{len(failures)} failed")
     return 1 if failures else 0

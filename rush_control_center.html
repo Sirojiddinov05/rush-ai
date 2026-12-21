@@ -123,6 +123,28 @@ main{padding:22px 28px 40px;display:grid;gap:18px;align-content:start;max-width:
 .tip .row{display:flex;justify-content:space-between;gap:16px;color:var(--ink2)}
 .empty{color:var(--ink3);padding:18px 0;text-align:center}
 section{scroll-margin-top:16px}
+[hidden]{display:none!important}
+.gview{position:relative;height:calc(100vh - 120px);min-height:520px;border:1px solid var(--bd);border-radius:var(--r);overflow:hidden;background:radial-gradient(900px 600px at 50% 45%,#0b1118,#05070a)}
+.gview canvas{position:absolute;inset:0;touch-action:none;cursor:grab}
+.gbar{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:flex;gap:6px;padding:6px;border:1px solid var(--bd);border-radius:12px;background:rgba(11,15,21,.85);backdrop-filter:blur(8px);z-index:2;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 24px)}
+.gbar input{background:var(--s2);border:1px solid var(--bd);border-radius:8px;color:var(--ink);padding:4px 10px;min-height:30px;width:210px;font:inherit;font-size:13px}
+.gbar button[aria-pressed=false]{color:var(--ink3)}
+.glegend{position:absolute;left:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:6px;z-index:2;max-width:70%}
+.glegend button{display:flex;align-items:center;gap:6px;border:1px solid var(--bd);background:rgba(11,15,21,.85);border-radius:999px;padding:4px 10px;font-size:12.5px;min-height:30px}
+.glegend button[aria-pressed=false]{opacity:.4}
+.glegend i,.gk i,.gg i{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.glegend span{color:var(--ink3)}
+.gstats{position:absolute;right:14px;bottom:16px;color:var(--ink3);font-size:12px;z-index:2}
+.ginfo{position:absolute;right:12px;top:66px;bottom:46px;width:320px;overflow:auto;border:1px solid var(--bd2);border-radius:14px;background:rgba(11,15,21,.92);backdrop-filter:blur(8px);padding:14px 16px;z-index:3}
+.ginfo h3{font-size:17px;margin:6px 0 8px;padding-right:30px}
+.ginfo p{color:var(--ink2);margin:0 0 10px;font-size:13px}
+.gk{display:flex;align-items:center;gap:8px;color:var(--ink3);font-size:12px}
+.gx{position:absolute;right:10px;top:10px;width:30px;padding:0}
+.gg{margin-top:10px}.gg small{color:var(--ink3);font-size:11.5px;display:block;margin-bottom:4px}
+.gg button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:0;border-radius:7px;padding:5px 6px;font-size:13px;min-height:30px;color:var(--ink)}
+.gg button:hover{background:var(--s2)}
+.more{color:var(--ink3);font-size:12px;padding-left:6px}
+@media(max-width:980px){.gview{height:calc(100vh - 190px)}.ginfo{left:12px;right:12px;width:auto;top:auto;bottom:56px;max-height:50%}.glegend{max-width:calc(100% - 24px);bottom:12px}.gstats{display:none}}
 @media (prefers-reduced-motion:reduce){.edge.flow,.dot.live,.ev.new{animation:none}}
 @media(max-width:1280px){.g-kpi{grid-template-columns:repeat(3,minmax(0,1fr))}.g-3{grid-template-columns:1fr 1fr}}
 @media(max-width:980px){.app{grid-template-columns:1fr}.side{position:sticky;top:0;z-index:20;height:auto;gap:8px;padding:10px 12px}.nav{display:flex;overflow-x:auto;gap:4px;scrollbar-width:none}.nav a{flex:none}.nav a span{white-space:nowrap}.nav a.on{box-shadow:inset 0 -2px 0 var(--brand)}.side .box{display:none}
@@ -136,6 +158,7 @@ section{scroll-margin-top:16px}
   <div class="logo"><i></i><div><b>Rush AI</b><span>Дашборд агентов</span></div></div>
   <nav class="nav" aria-label="Разделы">
    <a href="#overview" class="on"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1.5" y="1.5" width="5" height="5" rx="1.2"/><rect x="9.5" y="1.5" width="5" height="5" rx="1.2"/><rect x="1.5" y="9.5" width="5" height="5" rx="1.2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1.2"/></svg><span>Обзор</span></a>
+   <a href="#graph" data-v="graph"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="2"/><circle cx="2.5" cy="3.5" r="1.5"/><circle cx="13.5" cy="3" r="1.5"/><circle cx="3" cy="13" r="1.5"/><circle cx="13" cy="12.5" r="1.5"/><path d="M6.4 6.8 3.6 4.5M9.6 6.8l2.7-2.6M6.5 9.3l-2.4 2.6M9.6 9.3l2.3 2.2"/></svg><span>Карта связей</span></a>
    <a href="#pipeline"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="3" cy="8" r="2"/><circle cx="13" cy="4" r="2"/><circle cx="13" cy="12" r="2"/><path d="M5 8h3l3-3M8 8l3 3"/></svg><span>Конвейер</span></a>
    <a href="#activity"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 14V9M6 14V4M10 14V7M14 14V2"/></svg><span>Активность</span></a>
    <a href="#handoffs"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="5" r="3"/><path d="M2.5 14c.8-2.6 3-4 5.5-4s4.7 1.4 5.5 4"/></svg><span>Передачи</span></a>
@@ -150,13 +173,21 @@ section{scroll-margin-top:16px}
  </aside>
  <main>
   <div class="top" id="overview">
-   <div><h1>Обзор агентов</h1><p id="subtitle">Как агенты Rush AI отвечают клиентам — в реальном времени</p></div>
+   <div><h1 id="title">Обзор агентов</h1><p id="subtitle">Как агенты Rush AI отвечают клиентам — в реальном времени</p></div>
    <div class="tools">
-    <div class="seg" role="group" aria-label="Период"><button data-r="today" aria-pressed="true">Сегодня</button><button data-r="d14" aria-pressed="false">14 дней</button><button data-r="all" aria-pressed="false">Всё время</button></div>
+    <div class="seg" id="views" role="group" aria-label="Экран"><button data-v="dash" aria-pressed="true">Аналитика</button><button data-v="graph" aria-pressed="false">Карта связей</button></div>
+    <div class="seg" id="periodSeg" role="group" aria-label="Период"><button data-r="today" aria-pressed="true">Сегодня</button><button data-r="d14" aria-pressed="false">14 дней</button><button data-r="all" aria-pressed="false">Всё время</button></div>
     <span class="pill" id="live"><i class="dot"></i>Подключаюсь…</span>
    </div>
   </div>
 
+  <section id="graphView" class="gview" hidden>
+   <div class="gbar"><button class="ghost" id="gFit">Вписать</button><button class="ghost" id="gIn" aria-label="Приблизить">+</button><button class="ghost" id="gOut" aria-label="Отдалить">−</button><button class="ghost" id="gLab" aria-pressed="true">Подписи</button><button class="ghost" id="gShake">Перемешать</button><input id="gq" type="search" placeholder="Найти узел и нажать Enter" aria-label="Поиск по карте"></div>
+   <canvas id="gcanvas" aria-label="Карта связей агента: агенты, темы, шаблоны, факты, evals и тикеты"></canvas>
+   <div class="glegend" id="glegend"></div><div class="gstats" id="gstats">Загружаю карту…</div>
+   <aside class="ginfo" id="ginfo" hidden></aside>
+  </section>
+  <div id="dashView" class="grid" style="gap:18px">
   <div class="grid g-kpi" id="kpis"></div>
 
   <div class="grid g-2">
@@ -178,6 +209,7 @@ section{scroll-margin-top:16px}
   <div class="grid g-2">
    <section class="card"><header><div><h2>Анализ менеджера</h2><div class="sub">Что стоит сделать — по живым цифрам</div></div></header><div class="ins" id="ins"></div></section>
    <section class="card" id="quality"><header><div><h2>Качество и обучение</h2><div class="sub">Evals, примеры операторов, статус</div></div></header><div id="qual"></div></section>
+  </div>
   </div>
  </main>
 </div>
@@ -324,15 +356,98 @@ document.querySelectorAll('[data-tbl]').forEach(btn=>btn.addEventListener('click
 
 function side(){const a=S.agent;$('#sAgent').innerHTML=`<i class="dot${a.running?' live':''}" style="background:${a.running?'var(--good)':'var(--neutral)'}"></i>${a.running?'Работает':'Остановлен'}`;
  $('#sSvc').innerHTML=`<i class="dot" style="background:${S.service.state==='working'?'var(--good)':'var(--warn)'}"></i>${esc(S.service.label)}`;$('#sModel').textContent=S.config.model}
-function draw(){if(!S)return;kpis();pipeline();feed();activity();outcomes();reasons();calls();spend();insights();quality();side();first=false}
-document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{range=b.dataset.r;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()}));
+function draw(){if(!S||GR.active)return;kpis();pipeline();feed();activity();outcomes();reasons();calls();spend();insights();quality();side();first=false}
+document.querySelectorAll('#periodSeg button').forEach(b=>b.addEventListener('click',()=>{range=b.dataset.r;document.querySelectorAll('#periodSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()}));
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(draw,120)});
 const navs=[...document.querySelectorAll('.nav a')];
-addEventListener('scroll',()=>{let cur=navs[0];for(const a of navs){const el=document.querySelector(a.getAttribute('href'));if(el&&el.getBoundingClientRect().top<160)cur=a}navs.forEach(a=>a.classList.toggle('on',a===cur))},{passive:true});
+addEventListener('scroll',()=>{if(GR.active)return;let cur=navs[0];for(const a of navs){const el=document.querySelector(a.getAttribute('href'));if(el&&el.getBoundingClientRect().top<160)cur=a}navs.forEach(a=>a.classList.toggle('on',a===cur))},{passive:true});
+/* ===== Карта связей ===== */
+const KIND={agent:['Агенты','#9887ef'],topic:['Темы','#e24d8b'],outcome:['Итоги','#0aac23'],template:['Шаблоны','#00a888'],fact:['Факты','#338ced'],eval:['Evals','#d28e05'],ticket:['Тикеты LIVE','#e8edf5']};
+const GR={nodes:[],links:[],by:new Map(),adj:new Map(),hidden:new Set(),labels:true,focus:null,hover:null,alpha:1,view:{x:0,y:0,k:.8},ready:false,active:false};
+const cv=$('#gcanvas'),cx=cv.getContext('2d');let GW=0,GH=0,DPR=1;
+function gSize(){const r=cv.parentElement.getBoundingClientRect();GW=r.width;GH=r.height;DPR=Math.min(2,devicePixelRatio||1);cv.width=GW*DPR;cv.height=GH*DPR;cv.style.width=GW+'px';cv.style.height=GH+'px'}
+function gAddNode(n,near){if(GR.by.has(n.id))return GR.by.get(n.id);const a=Math.random()*6.283,r=near?20+Math.random()*30:200+Math.random()*250;const o=Object.assign({x:(near?near.x:0)+Math.cos(a)*r,y:(near?near.y:0)+Math.sin(a)*r,vx:0,vy:0,deg:0,born:performance.now(),hub:n.kind==='agent'||n.kind==='topic'||n.kind==='outcome'},n);GR.nodes.push(o);GR.by.set(o.id,o);GR.adj.set(o.id,new Set());return o}
+function gLink(a,b){const A=GR.by.get(a),B=GR.by.get(b);if(!A||!B||GR.adj.get(a).has(b))return;GR.links.push([A,B]);GR.adj.get(a).add(b);GR.adj.get(b).add(a);A.deg++;B.deg++}
+function gRemove(id){const n=GR.by.get(id);if(!n)return;GR.links=GR.links.filter(([a,b])=>{if(a===n||b===n){(a===n?b:a).deg--;GR.adj.get((a===n?b:a).id).delete(id);return false}return true});GR.nodes=GR.nodes.filter(x=>x!==n);GR.by.delete(id);GR.adj.delete(id);if(GR.focus===n)gFocus(null)}
+const gR=n=>(n.kind==='agent'&&n.id==='a:manager'?14:n.kind==='agent'||n.kind==='topic'||n.kind==='outcome'?6+Math.sqrt(n.deg)*1.3:4.2+Math.sqrt(n.deg)*1.4);
+function gLoad(data){data.nodes.forEach(n=>gAddNode(n));data.links.forEach(([a,b])=>gLink(a,b));
+ const hubs=GR.nodes.filter(n=>n.kind==='topic');hubs.forEach((h,i)=>{const a=i/hubs.length*6.283;h.x=Math.cos(a)*320;h.y=Math.sin(a)*240});
+ GR.nodes.forEach(n=>{if(n.kind!=='topic'&&n.kind!=='agent'&&n.kind!=='outcome'){const t=[...GR.adj.get(n.id)].map(id=>GR.by.get(id)).find(x=>x.kind==='topic');if(t){n.x=t.x+(Math.random()-.5)*80;n.y=t.y+(Math.random()-.5)*80}}else if(n.kind!=='topic'){n.x=(Math.random()-.5)*60;n.y=(Math.random()-.5)*60}});
+ GR.ready=true;gLegend();for(let i=0;i<520;i++)gStep();GR.alpha=.12;gFit(true);setTimeout(()=>gFit(),2500)}
+function gStep(){const N=GR.nodes.filter(n=>!GR.hidden.has(n.kind)),a=GR.alpha;
+ for(let i=0;i<N.length;i++){const p=N[i];for(let j=i+1;j<N.length;j++){const q=N[j];let dx=p.x-q.x,dy=p.y-q.y,d2=dx*dx+dy*dy;if(d2>90000)continue;if(d2<4){dx=Math.random()-.5;dy=Math.random()-.5;d2=4}
+  const f=((p.hub||q.hub)?(p.hub&&q.hub?2600:700):130)*a/d2,fx=dx*f,fy=dy*f;p.vx+=fx;p.vy+=fy;q.vx-=fx;q.vy-=fy}}
+ for(const[A,B]of GR.links){if(GR.hidden.has(A.kind)||GR.hidden.has(B.kind))continue;const dx=B.x-A.x,dy=B.y-A.y,d=Math.sqrt(dx*dx+dy*dy)||1,both=A.hub&&B.hub,topic=A.kind==='topic'||B.kind==='topic',tick=A.kind==='ticket'||B.kind==='ticket';
+  const L=both?(topic?230:120):tick?26:topic?16+gR(A)+gR(B):260,k=(both?.02:tick?.08:topic?.12:.0005)*a,f=(d-L)*k/d,fx=dx*f,fy=dy*f,wa=A.hub?.15:1,wb=B.hub?.15:1;A.vx+=fx*wa;A.vy+=fy*wa;B.vx-=fx*wb;B.vy-=fy*wb}
+ for(const n of N){if(n===GR.drag)continue;n.vx-=n.x*.002*a;n.vy-=n.y*.002*a;n.vx*=.6;n.vy*=.6;n.x+=Math.max(-20,Math.min(20,n.vx));n.y+=Math.max(-20,Math.min(20,n.vy))}
+ GR.alpha=Math.max(0,GR.alpha*.985-.0004)}
+const toS=n=>[n.x*GR.view.k+GW/2+GR.view.x,n.y*GR.view.k+GH/2+GR.view.y];
+function gDraw(now){if(!GR.active||!GR.ready)return;cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,GW,GH);
+ const F=GR.focus,nb=F?GR.adj.get(F.id):null,on=n=>!F||n===F||nb.has(n.id),k=GR.view.k,vis=n=>!GR.hidden.has(n.kind);
+ cx.lineWidth=.7;
+ for(const[A,B]of GR.links){if(!vis(A)||!vis(B))continue;const hot=F&&(A===F||B===F);cx.strokeStyle=hot?'rgba(120,230,200,.6)':F?'rgba(80,200,170,.03)':'rgba(70,190,160,.11)';const[a1,a2]=toS(A),[b1,b2]=toS(B);cx.beginPath();cx.moveTo(a1,a2);cx.lineTo(b1,b2);cx.stroke()}
+ const order=GR.nodes.filter(vis).sort((a,b)=>gR(a)-gR(b));
+ for(const n of order){const[sx,sy]=toS(n);if(sx<-40||sy<-40||sx>GW+40||sy>GH+40)continue;const r=Math.max(1.6,gR(n)*Math.sqrt(k)),c=KIND[n.kind][1];
+  cx.globalAlpha=on(n)?1:.12;
+  if(n.kind==='agent'||n.kind==='topic'||n.kind==='outcome'||n===F){cx.shadowColor=c;cx.shadowBlur=n===F?24:14}
+  cx.fillStyle=c;cx.beginPath();cx.arc(sx,sy,r,0,6.283);cx.fill();cx.shadowBlur=0;
+  if(n===GR.hover||n===F){cx.strokeStyle='#fff';cx.lineWidth=1.5;cx.stroke();cx.lineWidth=.7}
+  if(n.kind==='ticket'){const age=(now-n.born)/1000;if(age<4){cx.strokeStyle=`rgba(232,237,245,${1-age/4})`;cx.lineWidth=1.5;cx.beginPath();cx.arc(sx,sy,r+age*10,0,6.283);cx.stroke();cx.lineWidth=.7}}
+  const big=n.kind==='agent'||n.kind==='topic'||n.kind==='outcome';
+  if(GR.labels&&(big||r>7||k>1.7||(F&&on(n)&&F!==null)||n===GR.hover)){cx.font=(big?'600 12px':'11px')+' Inter,system-ui,sans-serif';cx.fillStyle=big?'rgba(240,244,250,.95)':'rgba(205,214,226,.85)';cx.textAlign='center';const t=n.label.length>34?n.label.slice(0,33)+'…':n.label;cx.fillText(t,sx,sy+r+13)}
+  cx.globalAlpha=1}}
+function gLoop(now){if(GR.active){if(GR.alpha>.003)gStep();gDraw(now)}requestAnimationFrame(gLoop)}
+requestAnimationFrame(gLoop);
+function gFit(instant){const N=GR.nodes.filter(n=>!GR.hidden.has(n.kind));if(!N.length)return;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;N.forEach(n=>{x0=Math.min(x0,n.x);y0=Math.min(y0,n.y);x1=Math.max(x1,n.x);y1=Math.max(y1,n.y)});
+ const k=Math.min(2.5,Math.max(.15,Math.min((GW-80)/((x1-x0)||1),(GH-80)/((y1-y0)||1))));const to={k,x:-(x0+x1)/2*k,y:-(y0+y1)/2*k};gAnim(to,instant)}
+function gAnim(to,instant){if(instant){GR.view=to;return}const fr={...GR.view},t0=performance.now();const st=t=>{const p=Math.min(1,(t-t0)/500),e=1-Math.pow(1-p,3);GR.view={k:fr.k+(to.k-fr.k)*e,x:fr.x+(to.x-fr.x)*e,y:fr.y+(to.y-fr.y)*e};if(p<1)requestAnimationFrame(st)};requestAnimationFrame(st)}
+function gCenter(n){const k=Math.max(GR.view.k,1.3);gAnim({k,x:-n.x*k,y:-n.y*k})}
+function gHit(mx,my){let best=null,bd=1e9;for(const n of GR.nodes){if(GR.hidden.has(n.kind))continue;const[sx,sy]=toS(n),r=Math.max(1.6,gR(n)*Math.sqrt(GR.view.k))+5,d=(sx-mx)**2+(sy-my)**2;if(d<r*r&&d<bd){bd=d;best=n}}return best}
+const ginfo=$('#ginfo');
+function gFocus(n){GR.focus=n;if(!n){ginfo.hidden=true;return}
+ const nb=[...GR.adj.get(n.id)].map(id=>GR.by.get(id)).filter(Boolean).sort((a,b)=>b.deg-a.deg);const groups={};nb.forEach(x=>(groups[x.kind]=groups[x.kind]||[]).push(x));
+ ginfo.hidden=false;ginfo.innerHTML=`<button class="ghost gx" aria-label="Закрыть">×</button><div class="gk"><i style="background:${KIND[n.kind][1]}"></i>${KIND[n.kind][0]} · ${n.deg} связей</div><h3>${esc(n.label)}</h3>${n.info?`<p>${esc(n.info)}</p>`:''}
+ ${Object.entries(groups).map(([k,arr])=>`<div class="gg"><small>${KIND[k][0]} · ${arr.length}</small>${arr.slice(0,24).map(x=>`<button data-n="${esc(x.id)}"><i style="background:${KIND[x.kind][1]}"></i>${esc(x.label)}</button>`).join('')}${arr.length>24?`<span class="more">ещё ${arr.length-24}</span>`:''}</div>`).join('')}`;
+ ginfo.querySelector('.gx').onclick=()=>gFocus(null)}
+ginfo.addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b){const n=GR.by.get(b.dataset.n);gFocus(n);gCenter(n)}});
+let gp=null;
+cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,n=gHit(mx,my);gp={x:e.clientX,y:e.clientY,vx:GR.view.x,vy:GR.view.y,n,moved:false};if(n){GR.drag=n}cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
+ if(gp){const dx=e.clientX-gp.x,dy=e.clientY-gp.y;if(Math.abs(dx)+Math.abs(dy)>3)gp.moved=true;if(gp.n){gp.n.x=(mx-GW/2-GR.view.x)/GR.view.k;gp.n.y=(my-GH/2-GR.view.y)/GR.view.k;gp.n.vx=gp.n.vy=0;GR.alpha=Math.max(GR.alpha,.12)}else{GR.view.x=gp.vx+dx;GR.view.y=gp.vy+dy}hideTip();return}
+ const n=gHit(mx,my);GR.hover=n;cv.style.cursor=n?'pointer':'grab';
+ if(n)showTip(e,`<b>${esc(n.label)}</b><div style="color:var(--ink2)">${KIND[n.kind][0]} · ${n.deg} связей — нажмите, чтобы выделить</div>`);else hideTip()});
+cv.addEventListener('pointerup',e=>{if(gp&&!gp.moved){gFocus(gp.n||null)}GR.drag=null;gp=null});
+cv.addEventListener('pointerleave',()=>{GR.hover=null;hideTip()});
+cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect(),mx=e.clientX-r.left-GW/2,my=e.clientY-r.top-GH/2,k0=GR.view.k,k=Math.min(6,Math.max(.12,k0*Math.exp(-e.deltaY*.0015)));GR.view.x=mx-(mx-GR.view.x)*k/k0;GR.view.y=my-(my-GR.view.y)*k/k0;GR.view.k=k},{passive:false});
+const gZoom=f=>{const k0=GR.view.k,k=Math.min(6,Math.max(.12,k0*f));gAnim({k,x:GR.view.x*k/k0,y:GR.view.y*k/k0})};
+$('#gFit').onclick=()=>gFit();$('#gIn').onclick=()=>gZoom(1.35);$('#gOut').onclick=()=>gZoom(1/1.35);
+$('#gLab').onclick=e=>{GR.labels=!GR.labels;e.currentTarget.setAttribute('aria-pressed',GR.labels)};
+$('#gShake').onclick=()=>{GR.alpha=.8};
+const gq=$('#gq');gq.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const v=gq.value.trim().toLowerCase();if(!v)return;const m=GR.nodes.filter(n=>!GR.hidden.has(n.kind)&&n.label.toLowerCase().includes(v)).sort((a,b)=>b.deg-a.deg)[0];if(m){gFocus(m);gCenter(m)}else{gq.setCustomValidity('Не найдено');gq.reportValidity();setTimeout(()=>gq.setCustomValidity(''),1500)}});
+function gLegend(){const c={};GR.nodes.forEach(n=>c[n.kind]=(c[n.kind]||0)+1);
+ $('#glegend').innerHTML=Object.keys(KIND).filter(k=>c[k]).map(k=>`<button data-k="${k}" aria-pressed="${!GR.hidden.has(k)}"><i style="background:${KIND[k][1]}"></i>${KIND[k][0]} <span class="num">${c[k]}</span></button>`).join('');
+ $('#gstats').textContent=`${fmt(GR.nodes.length)} узлов · ${fmt(GR.links.length)} связей`}
+$('#glegend').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;GR.hidden.has(k)?GR.hidden.delete(k):GR.hidden.add(k);if(GR.focus&&GR.hidden.has(GR.focus.kind))gFocus(null);GR.alpha=Math.max(GR.alpha,.3);gLegend()});
+function gSyncTickets(){if(!GR.ready||!S)return;const want=new Map();(S.recent||[]).forEach(e=>{const id='tk:'+e.ticket;if(!want.has(id))want.set(id,e)});
+ GR.nodes.filter(n=>n.kind==='ticket'&&!want.has(n.id)).forEach(n=>gRemove(n.id));let added=false;
+ want.forEach((e,id)=>{const target=e.outcome==='sent'?'o:reply':e.outcome==='handoff'?(e.reason==='Безопасность'?'o:safety':'o:operator'):'a:read';const info=(OUT[e.outcome]||e.outcome)+' · '+hm(e.at)+(e.reason?' · '+e.reason:'');
+  if(GR.by.has(id)){const n=GR.by.get(id);n.info=info;return}gAddNode({id,label:'#'+e.ticket,kind:'ticket',info},GR.by.get(target));gLink(id,target);added=true});
+ if(added){GR.alpha=Math.max(GR.alpha,.15);gLegend()}}
+async function gInit(){if(GR.ready||GR.loading)return;GR.loading=true;try{const data=window.RUSH_GRAPH||await (await fetch('/api/graph',{cache:'no-store'})).json();gSize();gLoad(data);gSyncTickets()}catch(e){$('#gstats').textContent='Не удалось загрузить карту'}GR.loading=false}
+const SUB=$('#subtitle').textContent;
+function setView(v){const g=v==='graph';GR.active=g;$('#dashView').hidden=g;$('#graphView').hidden=!g;$('#periodSeg').hidden=g;
+ document.querySelectorAll('#views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+ $('#title').textContent=g?'Карта связей':'Обзор агентов';$('#subtitle').textContent=g?'Как связаны агенты, темы, шаблоны, факты, тесты и живые тикеты':SUB;
+ navs.forEach(a=>a.classList.toggle('on',g?a.dataset.v==='graph':a===navs[0]));
+ if(g){requestAnimationFrame(()=>{gSize();if(!GR.ready)gInit();else gFit(true)})}else{gFocus(null);draw()}}
+document.querySelectorAll('#views button').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.v)));
+navs.forEach(a=>a.addEventListener('click',e=>{if(a.dataset.v==='graph'){e.preventDefault();setView('graph')}else if(GR.active){setView('dash');setTimeout(()=>document.querySelector(a.getAttribute('href'))?.scrollIntoView(),30)}}));
+let grt;addEventListener('resize',()=>{if(!GR.active)return;gSize();clearTimeout(grt);grt=setTimeout(()=>gFit(),200)});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&GR.active)gFocus(null)});
 const live=$('#live');
 async function tick(){
- if(window.RUSH_DEMO){S=window.RUSH_DEMO();live.className='pill demo';live.innerHTML=`<i class="dot live"></i>Демо-данные · обновлено ${hm(S.now)}:${S.now.slice(17,19)}`;draw();return}
- try{const r=await fetch('/api/stats',{cache:'no-store'});if(!r.ok)throw 0;S=await r.json();
+ if(window.RUSH_DEMO){S=window.RUSH_DEMO();gSyncTickets();live.className='pill demo';live.innerHTML=`<i class="dot live"></i>Демо-данные · обновлено ${hm(S.now)}:${S.now.slice(17,19)}`;draw();return}
+ try{const r=await fetch('/api/stats',{cache:'no-store'});if(!r.ok)throw 0;S=await r.json();gSyncTickets();
   live.className='pill';live.innerHTML=`<i class="dot${S.agent.running?' live':''}" style="background:${S.agent.running?'var(--good)':'var(--neutral)'}"></i>${S.agent.running?'LIVE':'Агент остановлен'} · обновлено ${hm(S.now)}:${String(S.now).slice(17,19)}`;draw()}
  catch(e){live.className='pill err';live.innerHTML='<i class="dot" style="background:var(--crit)"></i>Нет связи — запустите Open Control Center.cmd'}}
 tick();setInterval(tick,5000);
