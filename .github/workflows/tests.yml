@@ -22,3 +22,5 @@ jobs:
             python rush_agent_v10_115.py "$t"
             echo "::endgroup::"
           done
+      - name: Control center statistics
+        run: python rush_control_center.py selftest

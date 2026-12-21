@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Центр управления Rush AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#e8f1ef;--mute:#8ea6a3;--dim:#5f7774;--line:rgba(120,220,210,.16);--glass:rgba(10,24,26,.72);--gold:#e7b768;--teal:#3fd6c4;--ok:#3ddc97;--warn:#f2b84b;--bad:#ff5d6c;--fix:#5ab8ff;--info:#8ea6a3}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#020a0b;color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif}
+body{overflow:hidden;background:radial-gradient(1200px 700px at 50% 45%,#0a2b2b 0%,#041313 55%,#020809 100%)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;background:
+ linear-gradient(90deg,transparent 0 47%,rgba(63,214,196,.05) 47% 53%,transparent 53%) 0 0/46px 46px,
+ linear-gradient(0deg,transparent 0 47%,rgba(63,214,196,.05) 47% 53%,transparent 53%) 0 0/46px 46px;
+ mask-image:radial-gradient(closest-side at 50% 50%,transparent 55%,#000 100%);-webkit-mask-image:radial-gradient(closest-side at 50% 50%,transparent 55%,#000 100%)}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.15;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.top{position:fixed;left:20px;right:20px;top:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;z-index:5}
+.top h1{font-size:20px}
+.top span{color:var(--mute);font-size:13px;margin-left:10px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:rgba(0,0,0,.3)}
+.seg button{background:none;border:0;padding:7px 14px;color:var(--mute);min-height:36px}
+.seg button[aria-pressed=true]{background:rgba(63,214,196,.14);color:var(--ink)}
+.stage{position:fixed;inset:60px 0 0 0;display:grid;place-items:center;perspective:2400px}
+.board{position:relative;width:1280px;height:780px;flex:none;border-radius:34px;
+ background:linear-gradient(160deg,rgba(18,44,46,.92),rgba(6,18,20,.96) 45%,rgba(8,26,28,.94));
+ border:1px solid rgba(120,230,220,.28);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 2px 0 rgba(120,230,220,.35),0 22px 0 #0a3030,0 23px 0 rgba(120,230,220,.4),0 60px 90px rgba(0,0,0,.65),0 0 120px rgba(63,214,196,.12);
+ transform-origin:50% 50%;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.board.tilt{transform:scale(var(--s)) rotateX(17deg) rotateY(-9deg) rotateZ(4deg)}
+.board.flat{transform:scale(var(--s))}
+svg.wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.w{fill:none;stroke:rgba(231,183,104,.22);stroke-width:1.2}
+.w.m{stroke:rgba(63,214,196,.22)}
+.w.hot{stroke:rgba(231,183,104,.75);stroke-width:1.6}
+.w.flow{stroke:#ffd890;stroke-width:2.2;stroke-dasharray:2 22;stroke-linecap:round;animation:run 1.6s linear infinite;filter:drop-shadow(0 0 3px #e7b768)}
+@keyframes run{to{stroke-dashoffset:-24}}
+.dot{fill:#e7b768;filter:drop-shadow(0 0 4px #e7b768)}
+.brand{position:absolute;left:36px;top:26px;display:flex;align-items:center;gap:10px;color:var(--mute);font-size:13px}
+.brand b{color:var(--ink);font:600 15px "Space Grotesk",sans-serif}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12px;color:var(--mute);background:rgba(0,0,0,.25)}
+.pill i{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.orb{position:absolute;border:0;background:none;padding:0;display:grid;justify-items:center;gap:6px;transform:translate(-50%,-50%)}
+.orb .ball{border-radius:50%;background:radial-gradient(circle at 35% 30%,#f4e1ff 0%,#b48cff 22%,#5b2fd0 55%,#1b0b4a 100%);box-shadow:0 0 30px rgba(160,110,255,.7),0 0 80px rgba(120,80,255,.35),inset -6px -8px 18px rgba(0,0,0,.5);position:relative}
+.orb .ball::after{content:"";position:absolute;inset:-14px;border-radius:50%;border:1px dashed rgba(200,170,255,.35);animation:spin 18s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.orb.main .ball{width:96px;height:96px}
+.orb.sat .ball{width:34px;height:34px;background:radial-gradient(circle at 35% 30%,#ffe3f2,#ff8ac0 35%,#8a2a62 80%);box-shadow:0 0 18px rgba(255,120,190,.6)}
+.orb.sat.b .ball{background:radial-gradient(circle at 35% 30%,#e2fff9,#5fe8d6 35%,#11625a 80%);box-shadow:0 0 18px rgba(80,230,210,.6)}
+.orb.sat .ball::after{inset:-8px}
+.orb .nm{font:600 13px "Space Grotesk",sans-serif;white-space:nowrap}
+.orb.main .nm{font-size:24px;text-align:center;line-height:1.1}
+.orb.main .nm small{display:block;font:400 12.5px Inter,sans-serif;color:var(--mute);margin-top:4px}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--mute);white-space:nowrap}
+.tag em{font-style:normal;border:1px solid var(--line);background:rgba(0,0,0,.35);border-radius:5px;padding:0 6px;color:#cfe0dd;font-variant-numeric:tabular-nums}
+.chip{display:inline-block;border-radius:5px;padding:0 6px;font-size:11px;font-weight:600;color:#061312}
+.c-ok{background:var(--ok)}.c-warn{background:var(--warn)}.c-bad{background:var(--bad)}.c-fix{background:var(--fix)}.c-info{background:#6d8784;color:#e8f1ef}
+.card{position:absolute;left:330px;width:210px;height:64px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(0,0,0,.25));display:flex;align-items:center;gap:12px;padding:0 14px;text-align:left;transition:transform .25s,border-color .25s,box-shadow .25s}
+.card:hover{border-color:rgba(231,183,104,.5)}
+.card.on{border:1.5px solid var(--gold);background:linear-gradient(180deg,rgba(231,183,104,.18),rgba(20,16,6,.5));box-shadow:0 0 0 4px rgba(231,183,104,.08),0 0 30px rgba(231,183,104,.25);transform:translateX(8px)}
+.card b{font:600 26px "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums;min-width:34px}
+.card span{font-size:13px;color:#cfe0dd;line-height:1.2}
+.card .ic{width:8px;height:8px;border-radius:50%;flex:none;box-shadow:0 0 8px currentColor}
+.item{position:absolute;width:196px;border:0;background:none;text-align:left;padding:2px 4px 2px 14px;border-radius:8px;opacity:0;transform:translateX(-10px);transition:opacity .35s,transform .35s,background .2s}
+.item.in{opacity:1;transform:none}
+.item:hover,.item.on{background:rgba(231,183,104,.1)}
+.item.on .nm{color:#ffd890}
+.item .nm{display:block;font:500 14px "Space Grotesk",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.panel{position:absolute;left:860px;top:84px;width:384px;height:572px;border-radius:20px;border:1px solid var(--line);background:var(--glass);padding:20px 22px;overflow:auto;backdrop-filter:blur(6px)}
+.kick{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:12.5px;margin-bottom:8px}
+.panel h2{font-size:24px;margin:0 0 10px}
+.panel p{margin:0 0 12px;color:#c7d8d5}
+.hero{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:12px 0;background:linear-gradient(135deg,rgba(231,183,104,.08),rgba(0,0,0,.3))}
+.hero b{font:600 40px "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums;line-height:1}
+.hero span{display:block;color:var(--mute);font-size:12.5px;margin-top:4px}
+.stack{display:flex;height:12px;border-radius:6px;overflow:hidden;gap:2px;margin:12px 0 6px}
+.stack i{display:block;height:100%}
+.leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mute)}
+.leg i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
+.share{height:8px;border-radius:4px;background:rgba(255,255,255,.07);overflow:hidden;margin:10px 0 4px}
+.share i{display:block;height:100%;background:var(--gold);border-radius:4px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.tiles div{border:1px solid var(--line);border-radius:12px;padding:9px 12px;background:rgba(0,0,0,.25)}
+.tiles b{display:block;font:600 22px "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums}
+.tiles span{color:var(--mute);font-size:12px}
+.sib{display:grid;gap:2px}.sib button{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;background:none;border:1px solid transparent;border-radius:8px;padding:5px 8px;text-align:left;min-height:34px;font-size:13px}.sib button:hover{background:rgba(255,255,255,.04)}.sib button.on{border-color:rgba(231,183,104,.5);background:rgba(231,183,104,.08)}.sib em{font-style:normal;color:var(--mute);font-size:12px;font-variant-numeric:tabular-nums}
+.ai{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.ai h3{font-size:14px;display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.ai h3::before{content:"";width:8px;height:8px;border-radius:50%;background:#b48cff;box-shadow:0 0 8px #b48cff}
+.ai ul{margin:0;padding-left:18px;color:#c7d8d5}
+.ai li{margin:5px 0}
+.ask{position:absolute;left:860px;top:672px;width:384px;border-radius:16px;border:1px solid var(--line);background:rgba(0,0,0,.4);padding:10px 12px}
+.ask input{width:100%;background:transparent;border:0;color:var(--ink);font:inherit;padding:6px 2px;min-height:36px}
+.ask input::placeholder{color:var(--dim)}
+.ask .hint{font-size:11.5px;color:var(--dim)}
+.res{position:absolute;left:0;right:0;bottom:calc(100% + 6px);border-radius:14px;border:1px solid var(--line);background:#071819;padding:6px;display:none;max-height:260px;overflow:auto}
+.res.open{display:block}
+.res button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:7px 10px;min-height:36px}
+.res button:hover,.res button:focus-visible{background:rgba(63,214,196,.1)}
+.res small{color:var(--mute);margin-left:6px}
+.pill.off i{background:#6d8784;box-shadow:none}.pill.err i{background:var(--bad);box-shadow:0 0 8px var(--bad)}.pill.on i{animation:blink 1.6s infinite}@keyframes blink{50%{opacity:.35}}
+.hrs{display:flex;gap:2px;height:54px;align-items:flex-end;border-bottom:1px solid var(--line)}.hrs i{flex:1;display:flex;flex-direction:column-reverse;height:100%}.hrs b{display:block;width:100%;border-radius:2px 2px 0 0}
+.legend{position:absolute;left:36px;top:640px;font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:rgba(0,0,0,.25);display:grid;gap:4px}
+.legend b{color:var(--ink);font-weight:500;margin-bottom:2px}
+@media (prefers-reduced-motion:reduce){.w.flow,.orb .ball::after{animation:none}.board{transition:none}}
+@media(max-width:900px){
+ body{overflow:auto}
+ .top{position:static;padding:14px 16px 0;flex-wrap:wrap}.top span{display:none}.seg{display:none}
+ .stage{position:static;display:block;padding:12px}
+ .board{width:auto;height:auto;transform:none!important;padding:18px 14px;border-radius:22px;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 0 #0a3030,0 30px 60px rgba(0,0,0,.6)}
+ svg.wires,.legend,.orb.sat{display:none}
+ .brand,.orb,.card,.item,.panel,.ask{position:static;transform:none;left:auto;top:auto}
+ .brand{flex-wrap:wrap}
+ .orb.main{grid-template-columns:auto 1fr;align-items:center;justify-items:start;gap:16px;padding:6px 0}
+ .orb.main .ball{width:64px;height:64px}.orb.main .nm{font-size:20px;text-align:left}
+ #cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .card{width:auto;height:auto;min-height:58px;padding:8px 12px}.card.on{transform:none}
+ #items{display:grid;gap:2px;border:1px solid var(--line);border-radius:14px;padding:6px}
+ .item{width:auto;opacity:1;transform:none;padding:6px 10px;min-height:40px}
+ .panel{width:auto;height:auto;overflow:visible}
+ .ask{width:auto;position:relative}
+}
+</style>
+</head>
+<body>
+<div class="top"><div><h1 style="display:inline">Центр управления Rush AI</h1><span>Менеджер наблюдает за всеми агентами и процессами · живые данные с этого компьютера</span></div>
+<div class="seg" role="group" aria-label="Вид"><button id="v3d" aria-pressed="true">3D</button><button id="vflat" aria-pressed="false">Плоско</button></div></div>
+<div class="stage"><div class="board tilt" id="board">
+ <svg class="wires" id="wires" viewBox="0 0 1280 780" aria-hidden="true"></svg>
+ <div class="brand"><b>Rush AI</b> · поддержка самокатов <span class="pill" id="live"><i></i>Подключаюсь…</span></div>
+ <button class="orb main" id="mgr" style="left:175px;top:330px" aria-label="Менеджер: общий обзор"><div class="ball"></div><div class="nm">Менеджер<small>наблюдает за агентами</small></div></button>
+ <div id="sats"></div>
+ <div id="cards"></div>
+ <div id="items"></div>
+ <aside class="panel" id="panel" aria-live="polite"></aside>
+ <div class="ask"><div class="res" id="res"></div><input id="q" type="search" placeholder="Найти в отчётах: «промокод», «оператор», «пауза»…" aria-label="Поиск по отчётам"><div class="hint">Ищет по всем агентам, темам и правилам · Enter — открыть первый результат</div></div>
+ <div class="legend"><b>Статусы</b><span><span class="chip c-info">данные</span> просто цифры</span><span><span class="chip c-ok">норма</span> работает как надо</span><span><span class="chip c-warn">внимание</span> есть что улучшить</span><span><span class="chip c-fix">исправлено</span> уже починили</span></div>
+</div></div>
+<script>
+const ST={ok:'норма',warn:'внимание',bad:'проблема',fix:'исправлено',info:'данные'};
+const OUT={sent:'Отправлен ответ',handoff:'Передано оператору',superseded:'Заменено новым',prepared:'Черновик, не отправлен'};
+const OUT_ST={sent:'ok',handoff:'warn',superseded:'info',prepared:'info'};
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=n=>Number(n||0).toLocaleString('ru-RU'),pct=(a,b)=>b?Math.round(a/b*100):0,usd=v=>'$'+Number(v||0).toFixed(v>=1?2:4);
+const hm=iso=>iso?String(iso).slice(11,16):'—';
+let S=null,C=[],OVER=[],SATS=[],cur=0,sel=-1,firstPaint=true;
+
+function build(s){
+ const t=s.turns,o=t.outcomes||{},ot=t.outcomes_today||{},u=s.usage,h=s.handoffs,R=h.reasons||{},tot=t.total;
+ const cp=s.calls_per_turn||{},heavy=Object.entries(cp).filter(([k])=>+k>=4).reduce((a,[,v])=>a+v,0),turnsWithCalls=Object.values(cp).reduce((a,b)=>a+b,0);
+ const filt=(R['Фото и вложения']||0)+(R['Возврат с баланса на карту']||0),ev=s.evals,svc=s.service,run=s.agent.running;
+ const agents=[
+  {n:'LIVE-агент',m:run?'работает':'остановлен',st:run?'ok':'info',big:[run?'В работе':'Остановлен','последняя запись в журнале '+hm(s.agent.last_log)],t:'Агент читает тикеты в admin.rush.uz и отвечает клиентам. Состояние определяется по журналу: запись за последние 3 минуты значит, что агент работает.',a:[run?'Агент пишет в журнал, данные обновляются.':'Чтобы данные пополнялись, запустите Start Rush AI LIVE.cmd.']},
+  {n:'Статус Rush',m:svc.label,st:svc.state==='working'?'ok':'warn',big:[svc.label,svc.confirmed_at?'подтверждён '+String(svc.confirmed_at).slice(0,16).replace('T',' '):'не подтверждён'],t:'Статус сервиса, о котором агент сообщает клиентам. Меняется через Telegram-бот или Choose Rush Status.cmd.',a:[svc.state==='unknown'?'Статус не выбран — выберите его в боте командой /status.':'Статус действует, пока его не изменят.']},
+  {n:'Чтение тикетов',m:fmt(s.tickets.total)+' тикетов',st:'ok',big:[fmt(tot),'реплик клиентов'],t:'Открывает тикеты, проверяет исполнителя и забирает переписку. Если в тикете уже писал оператор, агент его не трогает.',a:['Сегодня: '+fmt(s.tickets.today)+' тикетов, '+fmt(t.today)+' реплик.']},
+  {n:'Фильтр',m:fmt(filt)+' передач',st:filt?'warn':'ok',big:[fmt(filt),'передач без модели'],sh:h.total?[filt,h.total,'от всех передач']:null,t:'Фото и вложения, а также возврат с баланса на карту сразу уходят оператору, без запроса к модели.',a:[pct(R['Фото и вложения']||0,h.total)>30?'Больше 30% передач — из-за вложений. Проверка фото парковки разгрузила бы операторов.':'Доля вложений в передачах в норме.']},
+  {n:s.config.model,m:fmt(u.calls)+' запросов',st:u.unpriced?'warn':'ok',big:[usd(u.usd),'за все запросы'],t:'Основная модель: читает диалог, факты и тарифы и решает, что делать.',a:['Сегодня: '+fmt(u.calls_today)+' запросов, '+usd(u.usd_today)+'.','Вход '+fmt(u.input)+' токенов (из кэша '+fmt(u.cached)+'), выход '+fmt(u.output)+'.'].concat(u.unpriced?['У '+fmt(u.unpriced)+' запросов нет цены — проверьте модель и цены в rush_config.json.']:[])},
+  {n:'Проверяющий',m:fmt(heavy)+' исправлений',st:pct(heavy,turnsWithCalls)>8?'warn':'ok',big:[fmt(heavy),'реплик с 4+ запросами'],sh:turnsWithCalls?[heavy,turnsWithCalls,'от реплик']:null,t:'Вторая модель проверяет черновик. Если пришлось исправлять, на реплику уходит 4 запроса и больше вместо 2.',a:[pct(heavy,turnsWithCalls)>8?'Исправлений много — стоит найти повторяющиеся ошибки и сделать из них правила.':'Исправлений немного.']},
+  {n:'Отправка',m:fmt(o.sent)+' ответов',st:'ok',big:[pct(o.sent||0,tot)+'%','реплик закрыто агентом'],sh:tot?[o.sent||0,tot,'от всех реплик']:null,t:'Отправляет ответ и проверяет, что он появился в переписке. Повторные отправки заблокированы.',a:['Сегодня отправлено: '+fmt(ot.sent)+'.']},
+  {n:'Операторы',m:fmt(h.total)+' передач',st:h.total?'warn':'ok',big:[pct(h.total,tot)+'%','реплик передано людям'],sh:tot?[h.total,tot,'от всех реплик']:null,t:'Сложные случаи: приоритет «Срочный», дежурный оператор и уведомление в Telegram.',a:['Сегодня передано: '+fmt(h.today)+'.']},
+  {n:'Evals',m:ev?ev.passed+'/'+ev.total:'нет отчёта',st:!ev?'info':ev.passed===ev.total?'ok':'warn',big:[ev?ev.passed+'/'+ev.total:'—',ev?'прогон '+String(ev.at).replace('T',' '):'отчётов пока нет'],t:'Тестовые переписки проходят тот же путь, что и LIVE, с настоящей моделью.',a:[!ev?'Запустите Run Evals.cmd.':ev.passed===ev.total?'Все случаи пройдены'+(ev.usd!=null?', прогон стоил '+usd(ev.usd):'')+'.':'Есть проваленные случаи — откройте отчёт evals в папке журналов.']},
+  {n:'Обучение',m:fmt(s.learning.examples)+' примеров',st:s.learning.pending_review?'warn':'ok',big:[fmt(s.learning.pending_review),'ответов ждут утверждения'],t:'Ответы операторов, которые можно утвердить как примеры для агента.',a:[s.learning.pending_review?'Посмотрите их командой learn-pending и утвердите хорошие.':'Очередь пуста.']}];
+ const outs=['sent','handoff','superseded','prepared'].map(k=>({n:OUT[k],m:fmt(o[k]||0),st:OUT_ST[k],big:[fmt(o[k]||0),'реплик всего'],sh:tot?[o[k]||0,tot,'от всех реплик']:null,t:'Сегодня: '+fmt(ot[k]||0)+'.',a:[{sent:'Агент ответил сам, без человека.',handoff:'Тикет получил дежурный оператор.',superseded:'Клиент написал ещё до отправки — агент ответил на новое сообщение.',prepared:'Черновик подготовлен, но не отправлен: например, изменилась переписка.'}[k]]}));
+ const reasons=Object.keys(R).length?Object.entries(R).map(([k,v])=>({n:k,m:fmt(v),st:k.startsWith('Ошибка')?'bad':'warn',big:[fmt(v),'передач'],sh:[v,h.total,'от всех передач'],t:'Сегодня: '+fmt((h.reasons_today||{})[k]||0)+'.',a:[{'Фото и вложения':'Модель не смотрит картинки — их всегда смотрит человек.','Ошибка связи с OpenAI':'Запрос уже повторяется до 2 раз. Если таких много — проверьте интернет и ключ.','Возврат с баланса на карту':'Такие просьбы всегда решают люди.','Решила модель':'Разберите эти случаи: часть можно закрыть новыми фактами.','Уже был у оператора':'Тикет раньше передавали людям, агент его не трогает.','Отправка не подтверждена':'Проверьте переписку: ответ мог не появиться.','Безопасность':'Сначала инструкция клиенту, потом человек.'}[k]||'']})):[{n:'Передач пока нет',m:'0',st:'ok',big:['0','передач'],t:'',a:['']}];
+ const hrs=s.hours_today||[],today=[
+  {n:'Реплик сегодня',m:fmt(t.today),st:'info',big:[fmt(t.today),'реплик'],t:'Все реплики клиентов за сегодня.',a:['']},
+  {n:'Тикетов сегодня',m:fmt(s.tickets.today),st:'info',big:[fmt(s.tickets.today),'тикетов'],t:'Разные тикеты, в которых агент работал сегодня.',a:['']},
+  {n:'Отправлено сегодня',m:fmt(ot.sent),st:'ok',big:[fmt(ot.sent),'ответов'],sh:t.today?[ot.sent||0,t.today,'от реплик за сегодня']:null,t:'',a:['']},
+  {n:'Передано сегодня',m:fmt(ot.handoff),st:ot.handoff?'warn':'ok',big:[fmt(ot.handoff),'передач'],sh:t.today?[ot.handoff||0,t.today,'от реплик за сегодня']:null,t:'',a:['']},
+  {n:'Запросов сегодня',m:fmt(u.calls_today),st:'info',big:[fmt(u.calls_today),'запросов к модели'],t:'',a:['']},
+  {n:'Расход сегодня',m:usd(u.usd_today),st:'info',big:[usd(u.usd_today),'по ценам из rush_config.json'],t:'',a:['']}];
+ const calls=Object.keys(cp).length?Object.entries(cp).map(([k,v])=>({n:k==='0'?'Без модели':k+' '+(k==='1'?'запрос':+k<5?'запроса':'запросов'),m:fmt(v),st:+k>=4?'warn':'info',big:[fmt(v),'реплик'],sh:[v,turnsWithCalls,'от реплик'],t:k==='0'?'Быстрый ответ или фильтр — модель не понадобилась.':'Обычно 2 запроса: план и проверка.',a:[+k>=4?'Проверяющий исправлял черновик.':'']})):[{n:'Данных пока нет',m:'0',st:'info',big:['0','реплик'],t:'',a:['']}];
+ const recent=(s.recent||[]).length?s.recent.map(r=>({n:hm(r.at)+' · '+r.ticket,m:OUT[r.outcome]||r.outcome,st:OUT_ST[r.outcome]||'info',big:[hm(r.at),String(r.at).slice(0,10)],t:'Тикет '+r.ticket+'… — '+(OUT[r.outcome]||r.outcome)+(r.reason?'. Причина: '+r.reason:'')+'.',a:['Тексты клиентов здесь не показываются — откройте тикет в admin.rush.uz.']})):[{n:'Событий пока нет',m:'—',st:'info',big:['—',''],t:'',a:['']}];
+ C=[{id:'agents',name:'Части агента',col:'#3fd6c4',items:agents},{id:'out',name:'Итоги реплик',col:'#3ddc97',items:outs},{id:'hand',name:'Передачи оператору',col:'#f2b84b',items:reasons},{id:'today',name:'Сегодня',col:'#5ab8ff',items:today},{id:'calls',name:'Запросов на реплику',col:'#ff5d6c',items:calls},{id:'recent',name:'Последние события',col:'#b48cff',items:recent}];
+ SATS=[{n:'LIVE-агент',m:run?'работает':'остановлен',st:run?'ok':'info',x:78,y:500,go:['agents',0]},{n:'Evals',m:ev?ev.passed+'/'+ev.total:'нет',st:!ev?'info':ev.passed===ev.total?'ok':'warn',x:262,y:520,go:['agents',8],cls:'b'}];
+ OVER=[];
+ if(!tot)OVER.push('Данных пока нет — запустите Start Rush AI LIVE.cmd, и цифры появятся здесь.');
+ if(!run)OVER.push('Агент сейчас не запущен: последняя запись в журнале '+(s.agent.last_log?String(s.agent.last_log).replace('T',' ').slice(0,16):'не найдена')+'.');
+ if(svc.state==='unknown')OVER.push('Статус Rush не выбран — выберите его в Telegram-боте.');
+ if(pct(R['Фото и вложения']||0,h.total)>30)OVER.push('Больше 30% передач — из-за фото и вложений: проверка фото парковки разгрузила бы операторов.');
+ if(pct(heavy,turnsWithCalls)>8)OVER.push(fmt(heavy)+' реплик потребовали исправлений проверяющим — сделайте из повторяющихся ошибок правила.');
+ if(R['Ошибка связи с OpenAI'])OVER.push('Было '+R['Ошибка связи с OpenAI']+' ошибок связи с OpenAI — проверьте интернет и ключ.');
+ if(u.unpriced)OVER.push('У '+fmt(u.unpriced)+' запросов нет цены — поэтому в статистике было «нет данных». Проверьте модель и цены в rush_config.json.');
+ if(s.learning.pending_review)OVER.push(fmt(s.learning.pending_review)+' ответов операторов ждут утверждения (learn-pending).');
+ if(!ev)OVER.push('Отчётов evals нет — запустите Run Evals.cmd.');else if(ev.passed<ev.total)OVER.push('Evals: пройдено '+ev.passed+' из '+ev.total+' — откройте отчёт.');
+ if(!OVER.length)OVER.push('Всё в норме. Замечаний нет.');
+}
+
+const board=$('#board'),wires=$('#wires'),cardsEl=$('#cards'),itemsEl=$('#items'),panel=$('#panel');
+const mobile=()=>innerWidth<=900;
+const CARD_Y=i=>108+i*86,CARD_X=330,CARD_W=210,CARD_H=64,ORB={x:175,y:330};
+const pos=(n,i)=>{const span=Math.min(640,(n-1)*(n>12?50:64)),y0=400-span/2,t=n>1?i/(n-1):.5;return {x:582+70*Math.sin(Math.PI*t),y:y0+span*t-14}};
+const path=(x1,y1,x2,y2,k=.5)=>{const dx=(x2-x1)*k;return `M${x1},${y1} C${x1+dx},${y1} ${x2-dx},${y2} ${x2},${y2}`};
+function renderCards(){cardsEl.innerHTML=C.map((c,i)=>`<button class="card${i===cur?' on':''}" data-i="${i}" style="top:${CARD_Y(i)}px"><b>${c.items.length}</b><span>${esc(c.name)}</span><i class="ic" style="background:${c.col};color:${c.col};margin-left:auto"></i></button>`).join('');
+ $('#sats').innerHTML=SATS.map((s,i)=>`<button class="orb sat ${s.cls||''}" data-s="${i}" style="left:${s.x}px;top:${s.y}px"><div class="ball"></div><div class="nm">${esc(s.n)}</div><div class="tag"><em>${esc(s.m)}</em><span class="chip c-${s.st}">${ST[s.st]}</span></div></button>`).join('')}
+function draw(){const c=C[cur];let s='';
+ C.forEach((_,i)=>{const d=path(ORB.x+50,ORB.y,CARD_X,CARD_Y(i)+CARD_H/2);s+=`<path class="w m${i===cur?' hot':''}" d="${d}"/>`;if(i===cur)s+=`<path class="w flow" d="${d}"/>`});
+ SATS.forEach(t=>{s+=`<path class="w m" d="M${ORB.x},${ORB.y+50} Q${(ORB.x+t.x)/2},${t.y} ${t.x},${t.y-18}"/>`});
+ const x1=CARD_X+CARD_W+8,y1=CARD_Y(cur)+CARD_H/2;
+ c.items.forEach((it,i)=>{const p=pos(c.items.length,i),d=path(x1,y1,p.x,p.y+12,.55);s+=`<path class="w${i===sel?' hot':''}" d="${d}"/><path class="w flow" style="animation-delay:${(-i*.13).toFixed(2)}s" d="${d}"/><circle class="dot" cx="${p.x}" cy="${p.y+12}" r="3.5"/>`});
+ s+=`<circle class="dot" cx="${x1}" cy="${y1}" r="4"/>`;wires.innerHTML=s}
+function renderItems(animate){const c=C[cur];
+ itemsEl.innerHTML=c.items.map((it,i)=>{const p=pos(c.items.length,i);return `<button class="item${i===sel?' on':''}${animate?'':' in'}" data-i="${i}" style="left:${p.x+4}px;top:${p.y}px"><span class="nm">${esc(it.n)}</span><span class="tag"><em>${esc(it.m)}</em><span class="chip c-${it.st}">${ST[it.st]}</span></span></button>`}).join('');
+ if(animate)[...itemsEl.children].forEach((el,i)=>setTimeout(()=>el.classList.add('in'),30+i*35))}
+const mark=()=>{[...cardsEl.children].forEach((el,i)=>el.classList.toggle('on',i===cur));[...itemsEl.children].forEach((el,i)=>el.classList.toggle('on',i===sel))};
+function hoursChart(){const h=S.hours_today||[],max=Math.max(1,...h.map(x=>x[0]+x[1]));
+ return `<div class="hrs" aria-label="Сегодня по часам">${h.map((x,i)=>`<i title="${i}:00 — отправлено ${x[0]}, передано ${x[1]}"><b style="height:${x[1]/max*100}%;background:var(--warn)"></b><b style="height:${x[0]/max*100}%;background:var(--ok)"></b></i>`).join('')}</div><div class="leg"><span>0:00</span><span style="margin-left:auto">23:00</span></div>`}
+function showOver(){sel=-1;const t=S.turns,o=t.outcomes||{},tot=t.total||0,u=S.usage;
+ const seg=[[o.sent||0,'var(--ok)','Отправлено'],[o.handoff||0,'var(--warn)','Оператору'],[o.superseded||0,'#3f5a57','Заменены'],[o.prepared||0,'#26403d','Не отправлены']];
+ panel.innerHTML=`<div class="kick">Менеджер · обзор всех агентов · ${S.agent.running?'<span class="chip c-ok">LIVE</span>':'<span class="chip c-info">остановлен</span>'}</div><h2>Как работает поддержка</h2>
+ <div class="hero"><b>${pct(o.sent||0,tot)}%</b><span>реплик закрыто агентом без человека · всего ${fmt(tot)}</span></div>
+ <div class="stack">${tot?seg.map(s=>`<i style="width:${s[0]/tot*100}%;background:${s[1]}"></i>`).join(''):'<i style="width:100%;background:#1c2e2c"></i>'}</div>
+ <div class="leg">${seg.map(s=>`<span><i style="background:${s[1]}"></i>${s[2]} ${fmt(s[0])}</span>`).join('')}</div>
+ <h3 style="font-size:14px;margin:14px 0 6px">Сегодня по часам</h3>${hoursChart()}
+ <div class="tiles"><div><b>${fmt(S.tickets.total)}</b><span>тикетов</span></div><div><b>${fmt(S.handoffs.total)}</b><span>передач оператору</span></div><div><b>${usd(u.usd)}</b><span>${fmt(u.calls)} запросов к модели</span></div><div><b>${fmt(S.tokens_per_turn)}</b><span>токенов на реплику</span></div></div>
+ <div class="ai"><h3>Анализ менеджера</h3><ul>${OVER.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;mark();draw()}
+function showItem(i){sel=i;const c=C[cur],it=c.items[i];if(!it)return showOver();
+ panel.innerHTML=`<div class="kick"><span style="color:${c.col}">●</span>${esc(c.name)} · <span class="chip c-${it.st}">${ST[it.st]}</span></div><h2>${esc(it.n)}</h2>${it.t?`<p>${esc(it.t)}</p>`:''}
+ <div class="hero"><b>${esc(it.big[0])}</b><span>${esc(it.big[1])}</span>${it.sh&&it.sh[1]?`<div class="share"><i style="width:${(it.sh[0]/it.sh[1]*100).toFixed(1)}%"></i></div><span>${fmt(it.sh[0])} из ${fmt(it.sh[1])} · ${pct(it.sh[0],it.sh[1])}% ${esc(it.sh[2])}</span>`:''}</div>
+ <h3 style="font-size:14px;margin:14px 0 6px">В разделе «${esc(c.name)}»</h3><div class="sib">${c.items.map((o,j)=>`<button data-j="${j}"${j===i?' class="on"':''}><span>${esc(o.n)}</span><em>${esc(o.m)}</em><span class="chip c-${o.st}">${ST[o.st]}</span></button>`).join('')}</div>
+ ${it.a.filter(Boolean).length?`<div class="ai"><h3>Анализ менеджера</h3><ul>${it.a.filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}`;mark();draw()}
+const repaint=()=>{if(sel>=0)showItem(Math.min(sel,C[cur].items.length-1));else showOver()};
+const pickCard=i=>{cur=i;sel=-1;renderItems(true);showOver()};
+cardsEl.addEventListener('click',e=>{const b=e.target.closest('.card');if(b)pickCard(+b.dataset.i)});
+itemsEl.addEventListener('click',e=>{const b=e.target.closest('.item');if(b){showItem(+b.dataset.i);if(mobile())panel.scrollIntoView({behavior:'smooth',block:'start'})}});
+panel.addEventListener('click',e=>{const b=e.target.closest('.sib button');if(b)showItem(+b.dataset.j)});
+$('#mgr').addEventListener('click',showOver);
+$('#sats').addEventListener('click',e=>{const b=e.target.closest('.orb');if(!b)return;const g=SATS[+b.dataset.s].go;cur=C.findIndex(c=>c.id===g[0]);renderCards();renderItems(true);showItem(g[1])});
+const q=$('#q'),res=$('#res');let hits=[];
+const go=h=>{cur=h.ci;renderCards();renderItems(true);showItem(h.ii);res.classList.remove('open');q.blur()};
+q.addEventListener('input',()=>{const v=q.value.trim().toLowerCase();if(!v){res.classList.remove('open');return}
+ hits=C.flatMap((c,ci)=>c.items.map((it,ii)=>({ci,ii,c,it}))).filter(x=>(x.it.n+' '+x.it.m+' '+x.it.t+' '+x.it.a.join(' ')+' '+x.c.name).toLowerCase().includes(v)).slice(0,7);
+ res.innerHTML=hits.length?hits.map((h,k)=>`<button data-k="${k}">${esc(h.it.n)}<small>${esc(h.c.name)}</small></button>`).join(''):'<div style="padding:8px 10px;color:var(--mute)">Ничего не нашлось</div>';res.classList.add('open')});
+q.addEventListener('keydown',e=>{if(e.key==='Enter'&&hits[0])go(hits[0]);if(e.key==='Escape'){q.value='';res.classList.remove('open')}});
+res.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(hits[+b.dataset.k])});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&document.activeElement!==q)showOver()});
+const view=t=>{board.classList.toggle('tilt',t);board.classList.toggle('flat',!t);$('#v3d').setAttribute('aria-pressed',t);$('#vflat').setAttribute('aria-pressed',!t);localStorage.setItem('rushView',t?'3d':'flat')};
+$('#v3d').onclick=()=>view(true);$('#vflat').onclick=()=>view(false);
+const fit=()=>{if(mobile()){board.style.removeProperty('--s');return}const s=Math.min((innerWidth-40)/1280,(innerHeight-110)/780);board.style.setProperty('--s',(board.classList.contains('tilt')?s*.86:s).toFixed(3))};
+addEventListener('resize',fit);new MutationObserver(fit).observe(board,{attributes:true,attributeFilter:['class']});
+if(localStorage.getItem('rushView')==='flat')view(false);fit();
+const live=$('#live');
+async function tick(){
+ try{const r=await fetch('/api/stats',{cache:'no-store'});if(!r.ok)throw new Error(r.status);S=await r.json();
+  build(S);const keepSearch=res.classList.contains('open');renderCards();
+  if(firstPaint){firstPaint=false;renderItems(true);showOver()}else{if(cur>=C.length)cur=0;renderItems(false);if(!panel.contains(document.activeElement))repaint();else mark()}
+  if(keepSearch)q.dispatchEvent(new Event('input'));
+  live.className='pill '+(S.agent.running?'on':'off');live.innerHTML=`<i></i>${S.agent.running?'Агент работает':'Агент остановлен'} · Rush: ${esc(S.service.label)} · обновлено ${hm(S.now)}:${String(S.now).slice(17,19)}`;
+ }catch(e){live.className='pill err';live.innerHTML='<i></i>Нет связи с центром управления — запустите Open Control Center.cmd'}
+}
+tick();setInterval(tick,5000);
+</script>
+
+</body>
+</html>

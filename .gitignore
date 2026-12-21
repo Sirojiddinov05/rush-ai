@@ -39,3 +39,6 @@
 !/evals/rush_eval_cases.json
 !/rush_export_tickets.py
 !/Export Tickets.cmd
+!/rush_control_center.py
+!/rush_control_center.html
+!/Open Control Center.cmd
