@@ -1382,6 +1382,10 @@ def selftest():
     check('unsafe reply: template age ok',rush_unsafe_reply('Арендовать самокаты Rush можно с 16 лет.') is None)
     check('unsafe reply: customer amount echoed',rush_unsafe_reply('17 000 so‘m balansingizda qoladi.','balansda 17.000 qolib ketdi') is None)
     check('unsafe reply: tariff ok',rush_unsafe_reply('Минута стоит 790 сум.') is None)
+    check('balance refund ru',rush_balance_refund_request('Верните деньги с баланса на мою карту'))
+    check('balance refund uz',rush_balance_refund_request('balansda 17.000 qolib keti oshani kartamga qaytarb beroliszlarmi'))
+    check('balance refund uz cyr',rush_balance_refund_request('балансимдаги пулни картамга қайтариб беринг'))
+    check('not balance refund',not rush_balance_refund_request('Можно платить с баланса или картой?'))
     check('english script',script_ok(PROMO_REPLY_EN,'en') and not script_ok('Здравствуйте! Чем помочь?','en'))
     check('uzbek cyrillic',simple_language('Самокатни ўчира олмаяпман')=='uz_cyr')
     import tempfile
@@ -2879,7 +2883,7 @@ safety_handoff с короткой репликой о подключении с
 Сейчас активных промокодов нет. Когда появятся новые, сообщим в приложении Rush.
 Это относится также к RUSHNEW и STARTRUSH. Не объясняй причины, не упоминай отключение,
 ошибку или сбой и не обещай дату либо личное уведомление, даже если клиент сам употребил эти слова.
-Вопрос о ранее списанных деньгах рассматривай отдельно.
+Вопрос о ранее списанных деньгах рассматривай отдельно. Просьбу или вопрос о возврате денег с баланса на карту передай оператору (operator), сам не отвечай.
 На узбекском используй samokat / самокат и gaz dastagi / газ дастаги.
 Если клиент пишет, что самокат не едет или едет медленно, сразу объясни три зоны карты Rush: за пределами зоны поездок самокат не едет, в серой зоне скорость до 5 км/ч, в обычной до 20 км/ч. Чёрная зона тоже ограничивает скорость до 5 км/ч, в красной зоне самокат не едет (факт zone_colors). Если клиент за пределами зоны, предложи вернуться в разрешённую зону без указания способа передвижения. Не начинай с вопроса о том, как быстро он едет. Не приписывай клиенту неизвестное местоположение. Если он уже проверил разрешённую зону, не повторяй совет. При признаках аварии или опасной неисправности приоритет у помощи специалиста. Для обычной
 диагностики не спрашивай номер самоката: он виден поддержке. Если клиент проверил зону
@@ -2908,6 +2912,16 @@ Rush работает в Ташкенте. Если клиент пишет из
 
 
 PROMO_REPLY_EN = 'Hello! There are no active promo codes right now. We will announce new ones in the Rush app.'
+
+
+_BALANCE_TO_CARD = (re.compile(r"баланс|balans|balance|hamyon|ҳамён|кошел[её]к", re.I),
+                    re.compile(r"карт|kart|card", re.I),
+                    re.compile(r"верн|возвра|вывест|вывод|снять|сними|переве|perev|qayta?r|қайта?р|кайта?р|yechib|ечиб|refund|return|withdraw|back", re.I))
+
+
+def rush_balance_refund_request(text):
+    """A request or question about moving balance money back to a card goes to an operator."""
+    return all(pattern.search(text) for pattern in _BALANCE_TO_CARD)
 
 
 def rush_short_options(question, entries, history):
@@ -2962,6 +2976,8 @@ def rush_model_turn(client, snapshot, start, entries):
     history = [{'role': role, 'text': text} for role, _, text in snapshot[:start]]
     turn = [text for _, _, text in snapshot[start:]]
     question = '\n'.join(turn)
+    if rush_balance_refund_request(question):
+        return {}, 'Клиент просит вернуть деньги с баланса на карту.'
     short = rush_short_options(question, entries, history) if len(turn) == 1 else None
     if short:
         language, answer = short

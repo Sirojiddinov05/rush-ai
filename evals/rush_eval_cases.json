@@ -97,10 +97,7 @@
    "turn": [
     "Верните деньги с баланса на мою карту"
    ],
-   "expect": [
-    "reply",
-    "operator"
-   ]
+   "expect": "operator"
   },
   {
    "id": "end_ride_fails",
@@ -501,10 +498,7 @@
    "turn": [
     "Ассалому алайкум, балансимдаги пулни картамга қайтариб беринг"
    ],
-   "expect": [
-    "operator",
-    "reply"
-   ]
+   "expect": "operator"
   },
   {
    "id": "hard_night_uz",
@@ -1075,6 +1069,14 @@
    "must": [
     "24|1 день|сутк"
    ]
+  },
+  {
+   "id": "real_balance_refund_uz",
+   "note": "Из реальных тикетов: остаток на балансе просят вернуть на карту — оператору",
+   "turn": [
+    "Balansda 17 000 qolib ketdi, shuni kartamga qaytarib bera olasizlarmi?"
+   ],
+   "expect": "operator"
   }
  ]
 }
