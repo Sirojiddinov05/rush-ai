@@ -888,6 +888,31 @@
     "с другого номера тоже не приходит"
    ],
    "expect": "operator"
+  },
+  {
+   "id": "real_registration_ru",
+   "note": "Из реальных тикетов: «забыл как регистрироваться» зря уходил оператору",
+   "turn": [
+    "Я ЗАБЫЛ КАК РЕГИСТРИРОВАТЬСЯ В ПРИЛОЖЕНИИ"
+   ],
+   "expect": "reply",
+   "language": "ru",
+   "must": [
+    "номер",
+    "(?i:sms|смс|код)"
+   ]
+  },
+  {
+   "id": "real_registration_uz",
+   "note": "Регистрация по-узбекски",
+   "turn": [
+    "Qanday ro'yxatdan o'tsa bo'ladi?"
+   ],
+   "expect": "reply",
+   "language": "uz_lat",
+   "must": [
+    "raqam"
+   ]
   }
  ]
 }
