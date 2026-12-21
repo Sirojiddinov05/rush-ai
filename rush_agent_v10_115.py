@@ -2576,7 +2576,7 @@ def rush_dialogue_facts(entries, sources):
         facts['simultaneous_rentals'] = multiple
     policy = json.loads((ROOT / 'rush_knowledge_verified.json').read_text(encoding='utf-8'))
     for entry in policy['entries']:
-        if entry.get('id') in ('account_sharing','two_people','qr','max_speed','red_zone','parking','rushnew','battery_runtime','delete_account') and entry.get('route') == 'normal':
+        if entry.get('id') in ('account_sharing','two_people','qr','max_speed','red_zone','parking','rushnew','battery_runtime','delete_account','sms_code') and entry.get('route') == 'normal':
             reference = rush_reference_text(entry['answer_ru'])
             if reference:
                 facts[entry['id']] = reference
@@ -2858,6 +2858,7 @@ NEWRUSH — это RUSHNEW. Если слово можно понять двоя
 Rush работает в Ташкенте. Если клиент пишет из другой страны или города, скажи об этом.
 Не переспрашивай то, что уже ясно из history, и не задавай один и тот же уточняющий вопрос дважды.
 Если клиент ответил «да», «ha», «ҳа» на твой вопрос, продолжай по этой ветке.
+Если не приходит SMS-код, попроси написать номер, на который он не приходит, и предложи войти с другого номера (факт sms_code). Если клиент уже написал номер или с другого номера код тоже не приходит, выбери operator.
 Пиши вежливо и нейтрально: без эмодзи и обращений вроде «aka», «oka», «brat».
 """
 
