@@ -463,14 +463,14 @@ def verified_price_reply(lang,tariffs,status):
     short=format(tariffs['package_15_min_uzs'], ',').replace(',', ' ')
     pack=format(tariffs['package_30_min_uzs'], ',').replace(',', ' ')
     if lang=='uz_lat':
-        msg=f'Assalomu alaykum! Safarning bir daqiqasi {minute} so‘m turadi. 15 daqiqalik paket {short} so‘m, 30 daqiqalik paket esa {pack} so‘m turadi. Har bir paket xarid qilingan paytdan boshlab 24 soat amal qiladi.'
+        msg=f'Assalomu alaykum! Safarning bir daqiqasi {minute} so‘m turadi. 15 daqiqalik paket {short} so‘m, 30 daqiqalik paket esa {pack} so‘m turadi. 15 daqiqalik paket xarid qilingan paytdan boshlab 1 kun (24 soat), 30 daqiqalik paket esa 2 kun (48 soat) amal qiladi.'
         if status=='paused':msg+=' Hozir samokatlar ijaraga mavjud emas. Qayta ishga tushish sanasi hozircha aniq emas.'
         return msg
     if lang=='uz_cyr':
-        msg=f'Ассалому алайкум! Rush самокатлари ижараси 1 дақиқага {minute} сўм, 15 дақиқалик пакет {short} сўм, 30 дақиқалик пакет эса {pack} сўм туради. Ҳар бир пакет харид қилинган пайтдан бошлаб 24 соат амал қилади.'
+        msg=f'Ассалому алайкум! Rush самокатлари ижараси 1 дақиқага {minute} сўм, 15 дақиқалик пакет {short} сўм, 30 дақиқалик пакет эса {pack} сўм туради. 15 дақиқалик пакет харид қилинган пайтдан бошлаб 1 кун (24 соат), 30 дақиқалик пакет эса 2 кун (48 соат) амал қилади.'
         if status=='paused':msg+=' Ҳозир самокатлар ижарага мавжуд эмас. Қайта ишга тушиш санаси ҳозирча аниқ эмас.'
         return msg
-    msg=f'Здравствуйте! Минута поездки стоит {minute} сум. Пакет на 15 минут стоит {short} сум, на 30 минут — {pack} сум. Каждый пакет действует 24 часа с момента покупки.'
+    msg=f'Здравствуйте! Минута поездки стоит {minute} сум. Пакет на 15 минут стоит {short} сум, на 30 минут — {pack} сум. Пакет на 15 минут действует 1 день (24 часа), на 30 минут — 2 дня (48 часов) с момента покупки.'
     if status=='paused':msg+=' Сейчас самокаты недоступны для аренды. Дата возобновления пока не подтверждена.'
     return msg
 
@@ -2937,7 +2937,7 @@ def rush_model_turn(client, snapshot, start, entries):
     facts = rush_dialogue_facts(entries, rush_live_reference_answers(entries))
     # These entries describe a past relaunch. Only the dated status can establish availability.
     facts['templates'] = [row for row in facts['templates'] if row['number'] not in (27, 28, 62)]
-    facts['package_duration'] = 'Пакеты на 15 и 30 минут действуют 24 часа с момента покупки каждого пакета. В этот срок можно использовать оставшиеся минуты.'
+    facts['package_duration'] = 'Пакет на 15 минут действует 1 день (24 часа), пакет на 30 минут — 2 дня (48 часов) с момента покупки. В этот срок можно использовать оставшиеся минуты.'
     payload = {'facts': facts, 'history': history, 'customer_turn': turn}
     # A mobility question needs the current operational rules. Retain the
     # complete catalogue for unfamiliar topics and for a model-requested lookup.

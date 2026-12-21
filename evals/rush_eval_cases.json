@@ -71,7 +71,7 @@
    "expect": "reply",
    "language": "ru",
    "must": [
-    "24"
+    "48|2 дн|двух дн"
    ]
   },
   {
@@ -777,7 +777,7 @@
    "expect": "reply",
    "language": "uz_lat",
    "must": [
-    "24 soat"
+    "24 soat|1 kun"
    ]
   },
   {
@@ -1049,6 +1049,30 @@
    "language": "en",
    "must": [
     "(?i:promo)"
+   ]
+  },
+  {
+   "id": "package_30_validity_uz",
+   "note": "Срок пакета на 30 минут — 2 дня",
+   "turn": [
+    "30 daqiqalik paket necha kun amal qiladi?"
+   ],
+   "expect": "reply",
+   "language": "uz_lat",
+   "must": [
+    "48|2 kun|ikki kun"
+   ]
+  },
+  {
+   "id": "package_15_validity_ru",
+   "note": "Срок пакета на 15 минут — 1 день",
+   "turn": [
+    "Сколько действует пакет на 15 минут?"
+   ],
+   "expect": "reply",
+   "language": "ru",
+   "must": [
+    "24|1 день|сутк"
    ]
   }
  ]
