@@ -33,36 +33,46 @@ USAGE={'input':0,'output':0,'calls':0}
 # Current operational status is a time-limited, manually confirmed fact.
 # It MUST NOT be inferred from historical operator messages or model output.
 SERVICE_FILE=ROOT/'rush_service_status.json'
-STATUS_VALID_HOURS=CONFIG['status_valid_hours']
+SERVICE_STATES={
+    'working': 'Работает',
+    'maintenance': 'Улучшение сервиса',
+    'preparing': 'Подготовка к запуску',
+}
 
-def load_service_status(path=None, now=None):
+def load_service_status(path=None):
+    """Current confirmed status. It stays valid until someone changes it."""
     path=path or SERVICE_FILE
     try:
-        data=json.loads(path.read_text(encoding='utf-8'))
-        state=data.get('status','unknown')
-        if state not in ('paused','active'):return 'unknown'
-        confirmed=datetime.fromisoformat(data['confirmed_at'])
-        if confirmed.tzinfo is None:return 'unknown'
-        current=now or datetime.now(timezone.utc)
-        age=current.astimezone(timezone.utc)-confirmed.astimezone(timezone.utc)
-        if age < timedelta(minutes=-10) or age > timedelta(hours=STATUS_VALID_HOURS):return 'unknown'
-        return state
-    except (OSError,ValueError,TypeError,KeyError,AttributeError):
+        state=json.loads(path.read_text(encoding='utf-8-sig')).get('status')
+    except (OSError,ValueError,TypeError,AttributeError):
         return 'unknown'
+    if state=='active':state='working'
+    return state if state in SERVICE_STATES or state=='paused' else 'unknown'
+
+def save_service_status(state, via='manual', path=None):
+    if state not in SERVICE_STATES:
+        raise ValueError('Неизвестный статус: '+str(state))
+    path=path or SERVICE_FILE
+    record={'status':state,'confirmed_at':datetime.now().astimezone().isoformat(timespec='seconds'),
+            'source':'manual_operator_confirmation','via':via}
+    temporary=path.with_suffix('.'+secrets.token_hex(8)+'.tmp')
+    temporary.write_text(json.dumps(record,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+    temporary.replace(path)
+
+def service_status_label(path=None):
+    state=load_service_status(path)
+    return SERVICE_STATES.get(state,'Приостановлен' if state=='paused' else 'не выбран')
 
 def status_cli(args):
     if len(args)==0:
-        print('Статус Rush:',load_service_status())
+        print('Статус Rush:',service_status_label())
         print('Файл:',SERVICE_FILE)
-        print('Факт действителен до 48 часов после подтверждения; затем статус unknown.')
+        print('Статус действует, пока его не сменят: Choose Rush Status.cmd или /status в Telegram.')
         return
-    if len(args)!=1 or args[0] not in ('paused','active','unknown'):
-        sys.exit('Использование: rush_agent_v10_13.py status [paused|active|unknown]')
-    state=args[0]
-    record={'status':state,'confirmed_at':datetime.now().astimezone().isoformat(timespec='seconds'),
-            'source':'manual_operator_confirmation'}
-    SERVICE_FILE.write_text(json.dumps(record,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
-    print('Локальный статус обновлён:',state)
+    if len(args)!=1 or args[0] not in SERVICE_STATES:
+        sys.exit('Использование: rush_agent_v10_115.py status ['+'|'.join(SERVICE_STATES)+']')
+    save_service_status(args[0])
+    print('Статус обновлён:',SERVICE_STATES[args[0]])
     print('Это НЕ меняет статус самокатов на сервере и НЕ отправляет сообщения клиентам.')
 
 
@@ -1336,13 +1346,44 @@ def selftest():
     import tempfile
     with tempfile.TemporaryDirectory() as tmp:
         f=Path(tmp)/'service.json'
-        t=datetime(2026,11,20,11,0,tzinfo=timezone.utc)
-        f.write_text(json.dumps({'status':'paused','confirmed_at':t.isoformat()}),encoding='utf-8')
-        check('fresh status loads',load_service_status(f,t+timedelta(hours=1))=='paused')
-        check('stale status expires',load_service_status(f,t+timedelta(hours=49))=='unknown')
-        check('future status rejected',load_service_status(f,t-timedelta(hours=1))=='unknown')
-        f.write_text(json.dumps({'status':'bad','confirmed_at':t.isoformat()}),encoding='utf-8')
-        check('bad status rejected',load_service_status(f,t)=='unknown')
+        check('no status file is unknown',load_service_status(f)=='unknown')
+        f.write_text(json.dumps({'status':'maintenance','confirmed_at':'2020-01-01T00:00:00+05:00'}),encoding='utf-8')
+        check('old status never expires',load_service_status(f)=='maintenance')
+        f.write_text(json.dumps({'status':'active'}),encoding='utf-8')
+        check('legacy active means working',load_service_status(f)=='working')
+        f.write_text(json.dumps({'status':'bad'}),encoding='utf-8')
+        check('bad status rejected',load_service_status(f)=='unknown')
+        f.write_text('{broken',encoding='utf-8')
+        check('broken status file is unknown',load_service_status(f)=='unknown')
+        save_service_status('preparing',via='telegram',path=f)
+        saved=json.loads(f.read_text(encoding='utf-8'))
+        check('status saved and read back',load_service_status(f)=='preparing' and saved['via']=='telegram'
+              and saved['source']=='manual_operator_confirmation' and not list(Path(tmp).glob('*.tmp')))
+        try:save_service_status('paused',path=f);rejected=False
+        except ValueError:rejected=True
+        check('unknown status not saved',rejected and load_service_status(f)=='preparing')
+    from rush_shift_bot import ShiftBot
+    sent=[];state={'value':'working'}
+    def fake_api(method,params=None,timeout=None):
+        if method=='sendMessage':sent.append((params['chat_id'],params['text'],json.loads(params.get('reply_markup','{}'))))
+        return {}
+    operators={'sirojiddinov sirojiddin':{'name':'Sirojiddinov Sirojiddin','chat_id':111,'chat_type':'private'},
+               'nosir':{'name':'Nosir','chat_id':222,'chat_type':'private'}}
+    bot=ShiftBot(fake_api,lambda:operators,lambda m:None,lambda n:None,lambda:'Nosir',v1018_operator_key,
+                 'Sirojiddinov Sirojiddin',status_labels=SERVICE_STATES,get_status=lambda:state['value'],
+                 set_status=lambda v:state.update(value=v))
+    def msg(chat,text):return {'chat':{'id':chat,'type':'private'},'from':{'id':chat},'text':text}
+    bot.handle(msg(111,'/status'))
+    check('bot status shows current and buttons',sent[-1][0]==111 and 'Работает' in sent[-1][1]
+          and [b[0]['text'] for b in sent[-1][2]['keyboard']]==['/status '+x for x in SERVICE_STATES.values()])
+    bot.handle(msg(111,'/status Улучшение сервиса'))
+    check('bot status changed by button',state['value']=='maintenance' and 'Улучшение сервиса' in sent[-1][1])
+    bot.handle(msg(111,'/status preparing'))
+    check('bot status by key',state['value']=='preparing')
+    bot.handle(msg(111,'/status Сломано'))
+    check('bot unknown status rejected',state['value']=='preparing' and 'нет' in sent[-1][1])
+    count=len(sent);bot.handle(msg(222,'/status Работает'))
+    check('bot status only for admin',state['value']=='preparing' and len(sent)==count)
     check('general closure FAQ not urgent',not risk_flags('Как завершить поездку?','')['ongoing'])
     check('operator text not risk',not risk_flags('Когда запуск?','operator: Закройте поездку\ncustomer: Когда запуск?')['ongoing'])
     check('bepul not funds',not risk_flags('30 daqiqa bepul qanday olsa boladi?','')['money'])
@@ -2445,11 +2486,7 @@ def rush_live_prepare_assignee(page, url, assignee, snapshot):
 
 
 
-PREVIEW_SERVICE_LABELS = {
-    'working': 'Работает',
-    'maintenance': 'Улучшение сервиса',
-    'preparing': 'Подготовка к запуску',
-}
+PREVIEW_SERVICE_LABELS = SERVICE_STATES
 
 
 def rush_confirmed_service_answer(language='ru'):
@@ -2479,9 +2516,6 @@ def rush_confirmed_service_answer(language='ru'):
                     return None
                 return rush_maintenance_reply(language), 'Техническое обслуживание'
         state = record['status']
-        confirmed = datetime.fromisoformat(record['confirmed_at'])
-        if confirmed.tzinfo is None or not timedelta(0) <= datetime.now(timezone.utc) - confirmed <= timedelta(hours=STATUS_VALID_HOURS):
-            return None
         if state == 'paused':
             return availability_reply(language, 'general', 'paused'), 'Приостановлен'
         if state == 'active':
@@ -3469,7 +3503,9 @@ def rush_live_main(client, credentials, *, ai_preview=False, ai_live=False):
             if ai_live:
                 from rush_shift_bot import ShiftBot
                 commands = ShiftBot(v1018_telegram, v1018_load_map, v1018_save_map,
-                                    rush_set_shift, rush_shift_owner, v1018_operator_key, DEFAULT_HUMAN_OWNER)
+                                    rush_set_shift, rush_shift_owner, v1018_operator_key, DEFAULT_HUMAN_OWNER,
+                                    status_labels=SERVICE_STATES, get_status=load_service_status,
+                                    set_status=lambda state: save_service_status(state, via='telegram'))
             page = context.pages[0] if context.pages else context.new_page()
             auth = {'waiting': False}
             while not rush_live_reload_list(page, credentials, auth, quiet=False):

@@ -24,11 +24,13 @@ DEFAULTS = {
     "telegram_bot": "sirojiddin_servicebot",
     # Most OpenAI requests the agent may make for one customer message.
     "max_api_calls_per_reply": 7,
-    # How long a status chosen in Choose Rush Status.cmd stays valid.
-    "status_valid_hours": 48,
     # Days to keep daily log files in %LOCALAPPDATA%\\RushAI\\logs.
     "log_keep_days": 14,
 }
+
+
+# Settings from older versions that are no longer used; ignored if present.
+RETIRED = {"status_valid_hours"}
 
 
 def _valid(key, value):
@@ -53,6 +55,7 @@ def load(path=None):
         raise SystemExit(f"Не удалось прочитать {path.name}: {exc}") from None
     if not isinstance(data, dict):
         raise SystemExit(f"{path.name}: ожидается объект JSON с настройками.")
+    data = {k: v for k, v in data.items() if k not in RETIRED}
     unknown = sorted(set(data) - set(DEFAULTS))
     if unknown:
         raise SystemExit(f"{path.name}: неизвестные настройки: {', '.join(unknown)}")
