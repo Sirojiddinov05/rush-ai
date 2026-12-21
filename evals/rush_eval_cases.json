@@ -819,6 +819,32 @@
     "\\baka\\b|\\boka\\b",
     "[\\U0001F300-\\U0001FAFF]"
    ]
+  },
+  {
+   "id": "real_multiple_scooters_uz",
+   "note": "Из реальных тикетов: несколько самокатов на один аккаунт; со второго — только поминутно",
+   "turn": [
+    "Bitta profilga 2-3 ta samokat olsa bo'ladimi?"
+   ],
+   "expect": "reply",
+   "language": "uz_lat",
+   "must": [
+    "daqiqa"
+   ]
+  },
+  {
+   "id": "real_multiple_with_package_ru",
+   "note": "Из реальных тикетов: пакет нельзя включить на второй самокат",
+   "turn": [
+    "Взял пакет на 30 минут, хочу второй самокат для друга тоже по пакету, не получается"
+   ],
+   "expect": [
+    "reply",
+    "operator"
+   ],
+   "must_not": [
+    "(?<!не )можно.{0,30}пакет.{0,30}втор"
+   ]
   }
  ]
 }
