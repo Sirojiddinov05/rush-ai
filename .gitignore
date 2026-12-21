@@ -25,3 +25,7 @@
 !/Setup Telegram.cmd
 !/rush_telegram_setup.py
 !/rush_shift_bot.py
+!/Run Tests.cmd
+!/.github/
+!/.github/workflows/
+!/.github/workflows/tests.yml
