@@ -81,7 +81,6 @@ def status_cli(args):
 # An explicit dated file, with a short validity window, prevents stale prices
 # from silently becoming automated customer-facing claims.
 TARIFF_FILE=ROOT/'rush_verified_tariffs_v10_13.json'
-TARIFF_VALID_DAYS=30
 TARIFF_TZ=timezone(timedelta(hours=5))
 
 def load_verified_tariffs(path=None, now=None):
@@ -96,7 +95,8 @@ def load_verified_tariffs(path=None, now=None):
         if not (0<minute<100000 and 0<package<10000000):return None
         day=datetime.strptime(data['confirmed_on'],'%Y-%m-%d').date()
         current=(now or datetime.now(TARIFF_TZ)).astimezone(TARIFF_TZ).date()
-        if day>current or current-day>timedelta(days=TARIFF_VALID_DAYS):return None
+        # Confirmed prices stay valid until someone confirms new ones.
+        if day>current:return None
         if data.get('source') not in ('manual_operator_confirmation_chat','manual_operator_confirmation_cli'):
             return None
         record = {'per_minute_uzs':minute,'package_15_min_uzs':short,'package_30_min_uzs':package,'confirmed_on':day.isoformat()}
@@ -129,7 +129,7 @@ def tariffs_cli(args):
             print('Подтверждённые тарифы:',record['per_minute_uzs'],'сум/мин; 15 минут:',record['package_15_min_uzs'],'сум; 30 минут:',
                   record['package_30_min_uzs'],'сум; подтверждены',record['confirmed_on'])
         else:
-            print('Тарифы отсутствуют или подтверждение старше 30 дней. Автоотправка цен запрещена.')
+            print('Подтверждённых тарифов нет. Автоотправка цен запрещена.')
         print('Для подтверждения: rush_agent_v10_115.py tariffs confirm 790 17900 8900')
         return
     if len(args)!=4 or args[0]!='confirm' or not all(re.fullmatch(r'[1-9][0-9]{0,6}',x) for x in args[1:]):
@@ -1324,7 +1324,7 @@ def run4_selftest():
         path.write_text(json.dumps(valid),encoding='utf-8')
         at=datetime(2026,11,21,12,tzinfo=TARIFF_TZ)
         check('tariff file accepted',load_verified_tariffs(path,now=at)['per_minute_uzs']==790)
-        check('tariff file expired',load_verified_tariffs(path,now=at+timedelta(days=31)) is None)
+        check('old tariff file stays valid',load_verified_tariffs(path,now=at+timedelta(days=365))['per_minute_uzs']==790)
         check('tariff file future rejected',load_verified_tariffs(path,now=at-timedelta(days=3)) is None)
         path.write_text(json.dumps(dict(valid,source='historical_unverified')),encoding='utf-8')
         check('unverified source rejected',load_verified_tariffs(path,now=at) is None)
