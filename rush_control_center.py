@@ -19,7 +19,7 @@ import threading
 import webbrowser
 from collections import Counter
 from contextlib import closing
-from datetime import datetime
+from datetime import datetime, timedelta
 from decimal import Decimal
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -134,6 +134,8 @@ def collect_stats(root=ROOT, appdata=APPDATA, now=None):
     reasons_today = Counter()
     calls = Counter()
     hours = [[0, 0] for _ in range(24)]
+    day_keys = [(now.date() - timedelta(days=13 - i)).isoformat() for i in range(14)]
+    days = {d: {"day": d, "sent": 0, "handoff": 0, "other": 0, "calls": 0, "usd": Decimal(0)} for d in day_keys}
     tickets, tickets_today = set(), set()
     recent = []
     tokens = 0
@@ -146,6 +148,9 @@ def collect_stats(root=ROOT, appdata=APPDATA, now=None):
         elif state == "sending":
             state = "prepared"
         is_today = str(at).startswith(today)
+        bucket = days.get(str(at)[:10])
+        if bucket:
+            bucket[state if state in ("sent", "handoff") else "other"] += 1
         outcome[state] += 1
         tickets.add(ticket)
         calls[min(int(n or 0), 7)] += 1
@@ -183,6 +188,10 @@ def collect_stats(root=ROOT, appdata=APPDATA, now=None):
                         usage["unpriced"] += 1
                     else:
                         usage["usd"] += Decimal(usd)
+                    if day in days:
+                        days[day]["calls"] += 1
+                        if usd is not None:
+                            days[day]["usd"] += Decimal(usd)
                     if day == today:
                         usage["calls_today"] += 1
                         if usd is not None:
@@ -201,6 +210,7 @@ def collect_stats(root=ROOT, appdata=APPDATA, now=None):
         "calls_per_turn": {str(k): calls[k] for k in sorted(calls)},
         "tokens_per_turn": round(tokens / len(turns)) if turns else 0,
         "hours_today": hours,
+        "days": [dict(d, usd=float(round(d["usd"], 6))) for d in days.values()],
         "recent": recent[-15:][::-1],
         "usage": usage,
         "learning": {"examples": examples, "pending_review": pending},
@@ -293,6 +303,10 @@ def selftest():
         check("latest evals report", s["evals"]["passed"] == 87 and s["evals"]["total"] == 87)
         check("recent list is newest first, shortened", s["recent"][0]["ticket"] == "dddddddd" and len(s["recent"]) == 4)
         check("customer text never appears", "секретный" not in json.dumps(s, ensure_ascii=False))
+        d = s["days"]
+        check("14 daily buckets ending today", len(d) == 14 and d[-1]["day"] == "2026-12-22"
+              and d[-1]["sent"] == 1 and d[-1]["handoff"] == 2 and d[-2]["other"] == 1)
+        check("daily usage", d[-1]["calls"] == 2 and d[-2]["calls"] == 1 and abs(d[-2]["usd"] - 0.0002) < 1e-9)
         check("old log means agent stopped", not s["agent"]["running"])
         check("unknown reason goes to model", reason_class("Клиент недоволен") == "model")
     print("Control center selftest:", "passed" if not failures else f"{len(failures)} failed")
