@@ -8,7 +8,7 @@ if not exist ".venv\Scripts\python.exe" (
     exit /b 1
 )
 set "result=0"
-for %%T in (selftest test118 test15 test16 test17 test18) do (
+for %%T in (selftest test118 test18) do (
     echo === %%T
     ".venv\Scripts\python.exe" rush_agent_v10_115.py %%T || set "result=1"
 )

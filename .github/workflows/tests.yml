@@ -17,7 +17,7 @@ jobs:
       - run: python -m pip install -r requirements.txt
       - name: Built-in self-tests (no API, Chrome or Telegram)
         run: |
-          for t in selftest test118 test15 test16 test17 test18; do
+          for t in selftest test118 test18; do
             echo "::group::$t"
             python rush_agent_v10_115.py "$t"
             echo "::endgroup::"
