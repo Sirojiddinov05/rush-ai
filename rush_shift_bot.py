@@ -3,16 +3,22 @@ import json
 import re
 import time
 
+from rush_config import CONFIG
+
 COMMANDS = [
     {"command": "add_operator", "description": "Добавить оператора"},
     {"command": "shift", "description": "Посмотреть или сменить дежурного"},
+    {"command": "status", "description": "Посмотреть или сменить статус сервиса"},
 ]
 ADD_PROMPT = "Введите Telegram ID и точное имя исполнителя в Rush через пробел."
 
 
 class ShiftBot:
-    def __init__(self, api, load, save, set_shift, current, key, admin):
+    def __init__(self, api, load, save, set_shift, current, key, admin,
+                 status_labels=None, get_status=None, set_status=None):
         self.api, self.load, self.save = api, load, save
+        self.status_labels = status_labels or {}
+        self.get_status, self.set_status = get_status, set_status
         self.set_shift, self.current, self.key = set_shift, current, key
         self.admin = key(admin)
         self.offset = 0
@@ -43,7 +49,7 @@ class ShiftBot:
             return
         context = msg.get("reply_to_message", {})
         previous = context.get("text", "")
-        if text.casefold() == "да" and context.get("from", {}).get("username", "").lower() == "sirojiddin_servicebot":
+        if text.casefold() == "да" and context.get("from", {}).get("username", "").lower() == CONFIG["telegram_bot"].lower():
             lines = previous.splitlines()
             if lines and lines[-1].startswith("/add_operator "):
                 text = lines[-1]
@@ -67,6 +73,8 @@ class ShiftBot:
                 return
             self.set_shift(row["name"])
             self.send(cid, "Новые тикеты и уведомления получит " + row["name"], {"remove_keyboard": True})
+        elif cmd == "/status" and self.status_labels and self.get_status and self.set_status:
+            self.handle_status(cid, arg)
         elif cmd == "/add_operator":
             if not arg:
                 self.send(cid, ADD_PROMPT, {"force_reply": True})
@@ -77,7 +85,7 @@ class ShiftBot:
                 return
             target, name = int(match[1]), match[2].strip()
             key = self.key(name)
-            if len(key) < 2 or key == "ai_support":
+            if len(key) < 2 or key == self.key(CONFIG["ai_account"]):
                 self.send(cid, "Введите имя человека из поля «Исполнитель» в Rush.")
                 return
             if key in operators or any(r["chat_id"] == target for r in operators.values()):
@@ -102,6 +110,27 @@ class ShiftBot:
             operators[key] = {"name": name, "chat_id": target, "chat_type": "private"}
             self.save(operators)
             self.send(cid, f"{name} добавлен. Для выбора смены нажмите /shift.")
+
+    def handle_status(self, cid, arg):
+        labels = self.status_labels
+        if not arg:
+            current = labels.get(self.get_status(), "не выбран")
+            buttons = [[{"text": "/status " + label}] for label in labels.values()]
+            self.send(cid, "Статус сервиса: " + current + ". Выберите новый статус.",
+                      {"keyboard": buttons, "resize_keyboard": True, "one_time_keyboard": True})
+            return
+        wanted = arg.casefold()
+        state = next((k for k, label in labels.items() if wanted in (k, label.casefold())), None)
+        if not state:
+            self.send(cid, "Такого статуса нет. Откройте /status и выберите кнопку.")
+            return
+        try:
+            self.set_status(state)
+        except (OSError, ValueError):
+            self.send(cid, "Не удалось сохранить статус. Попробуйте ещё раз или используйте Choose Rush Status.cmd.")
+            return
+        self.send(cid, "Статус сервиса: " + labels[state] + ". Действует, пока его не сменят.",
+                  {"remove_keyboard": True})
 
     def poll(self):
         if time.monotonic() < self.next_poll:

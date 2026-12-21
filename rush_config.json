@@ -1,0 +1,11 @@
+{
+  "model": "gpt-6-luna",
+  "price_input_per_m": 0.1,
+  "price_cached_input_per_m": 0.01,
+  "price_output_per_m": 0.5,
+  "ai_account": "ai_support",
+  "default_operator": "Sirojiddinov Sirojiddin",
+  "telegram_bot": "sirojiddin_servicebot",
+  "max_api_calls_per_reply": 7,
+  "log_keep_days": 14
+}

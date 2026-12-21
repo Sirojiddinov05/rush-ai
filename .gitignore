@@ -29,3 +29,13 @@
 !/.github/
 !/.github/workflows/
 !/.github/workflows/tests.yml
+!/rush_config.py
+!/rush_config.json
+!/rush_log.py
+!/rush_eval_checks.py
+!/rush_evals.py
+!/Run Evals.cmd
+!/evals/
+!/evals/rush_eval_cases.json
+!/rush_export_tickets.py
+!/Export Tickets.cmd

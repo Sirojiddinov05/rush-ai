@@ -98,8 +98,8 @@
       "number": 6,
       "topic": "Тарифы и стоимость поездок",
       "answers": {
-        "ru": "Здравствуйте! Минута поездки стоит 790 сум. Пакет на 15 минут стоит 8 900 сум, на 30 минут — 17 900 сум. Каждый пакет действует 24 часа с момента покупки. Бронирование пока бесплатное.",
-        "uz_lat": "Assalomu alaykum! Safarning bir daqiqasi 790 so‘m turadi. 15 daqiqalik paket 8 900 so‘m, 30 daqiqalik paket esa 17 900 so‘m turadi. Har bir paket xarid qilingan paytdan boshlab 24 soat amal qiladi. Hozircha samokatni band qilish bepul."
+        "ru": "Здравствуйте! Минута поездки стоит 790 сум. Пакет на 15 минут стоит 8 900 сум, на 30 минут — 17 900 сум. Пакет на 15 минут действует 1 день (24 часа), на 30 минут — 2 дня (48 часов) с момента покупки. Бронирование пока бесплатное.",
+        "uz_lat": "Assalomu alaykum! Safarning bir daqiqasi 790 so‘m turadi. 15 daqiqalik paket 8 900 so‘m, 30 daqiqalik paket esa 17 900 so‘m turadi. 15 daqiqalik paket xarid qilingan paytdan boshlab 1 kun (24 soat), 30 daqiqalik paket esa 2 kun (48 soat) amal qiladi. Hozircha samokatni band qilish bepul."
       },
       "status": "requires_review",
       "source_lines": 212,
@@ -110,8 +110,8 @@
       "number": 7,
       "topic": "Пакет на 30 минут",
       "answers": {
-        "ru": "Здравствуйте! Если вы завершили поездку раньше, оставшиеся минуты пакета сохраняются в течение 24 часов с момента покупки. Вы можете использовать их для следующей поездки в течение этого срока.",
-        "uz_lat": "Assalomu alaykum! Agar safarni ertaroq tugatsangiz, paketdagi qolgan daqiqalar xarid qilingan paytdan boshlab 24 soat davomida saqlanadi. Shu muddat ichida ulardan keyingi safarda foydalanishingiz mumkin."
+        "ru": "Здравствуйте! Если вы завершили поездку раньше, оставшиеся минуты пакета сохраняются с момента покупки: 1 день (24 часа) для пакета на 15 минут и 2 дня (48 часов) для пакета на 30 минут. Вы можете использовать их для следующей поездки в течение этого срока.",
+        "uz_lat": "Assalomu alaykum! Agar safarni ertaroq tugatsangiz, paketdagi qolgan daqiqalar xarid qilingan paytdan boshlab saqlanadi: 15 daqiqalik paketda 1 kun (24 soat), 30 daqiqalik paketda 2 kun (48 soat). Shu muddat ichida ulardan keyingi safarda foydalanishingiz mumkin."
       },
       "status": "translated",
       "source_lines": 263,
@@ -1020,8 +1020,8 @@
       "number": 82,
       "topic": "Возврат неиспользованных минут",
       "answers": {
-        "ru": "Нет, возврат средств за неиспользованные минуты 30-минутного пакета не предусмотрен. Минуты можно использовать в течение 24 часов с момента покупки пакета.",
-        "uz_lat": "Yo‘q, 30 daqiqalik paketning ishlatilmagan daqiqalari uchun pul qaytarilmaydi. Daqiqalardan paket sotib olingan vaqtdan boshlab 24 soat davomida foydalanish mumkin."
+        "ru": "Нет, возврат средств за неиспользованные минуты 30-минутного пакета не предусмотрен. Минуты можно использовать в течение 2 дней (48 часов) с момента покупки пакета.",
+        "uz_lat": "Yo‘q, 30 daqiqalik paketning ishlatilmagan daqiqalari uchun pul qaytarilmaydi. Daqiqalardan paket sotib olingan vaqtdan boshlab 2 kun (48 soat) davomida foydalanish mumkin."
       },
       "status": "transcribed",
       "source_lines": 2588,

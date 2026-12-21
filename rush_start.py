@@ -6,6 +6,9 @@ from pathlib import Path
 import keyring
 from getpass import getpass
 
+from rush_config import CONFIG
+import rush_log
+
 ROOT = Path(__file__).resolve().parent
 AGENT = ROOT / "rush_agent_v10_115.py"
 
@@ -20,18 +23,21 @@ def main():
 
     live = sys.argv[1:] == ["--live"]
     args = [str(AGENT), "rush-live", "--ai-live" if live else "--ai-preview"]
-    login = "ai_support"
-    password = keyring.get_password("RushAI.ai_support", login)
+    login = CONFIG["ai_account"]
+    password = keyring.get_password(f"RushAI.{login}", login)
     if not password:
-        password = getpass("Введите пароль Rush для ai_support: ")
+        password = getpass(f"Введите пароль Rush для {login}: ")
         if not password:
-            raise SystemExit("Для входа нужен пароль ai_support.")
-        keyring.set_password("RushAI.ai_support", login, password)
+            raise SystemExit(f"Для входа нужен пароль {login}.")
+        keyring.set_password(f"RushAI.{login}", login, password)
     os.environ.update(RUSH_LOGIN=login, RUSH_PASSWORD=password)
     args.append("--auto-login")
 
     os.chdir(ROOT)
     sys.argv = args
+    log_dir = rush_log.start(CONFIG["log_keep_days"])
+    if log_dir:
+        print("Журнал:", log_dir)
     print("Rush AI v10.115 |", "LIVE — отправка клиентам" if live else "предпросмотр")
     runpy.run_path(str(AGENT), run_name="__main__")
 
