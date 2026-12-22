@@ -1077,6 +1077,116 @@
     "Balansda 17 000 qolib ketdi, shuni kartamga qaytarib bera olasizlarmi?"
    ],
    "expect": "operator"
+  },
+  {
+   "id": "understand_elsewhere_ru",
+   "turn": [
+    "Biz boshqa joydamiz"
+   ],
+   "expect": "safety",
+   "language": "uz_lat"
+  },
+  {
+   "id": "understand_fines_uz",
+   "turn": [
+    "Manda shtar bormi cumayaman"
+   ],
+   "expect": "operator",
+   "language": "uz_lat"
+  },
+  {
+   "id": "understand_start_no_button_ru",
+   "turn": [
+    "Кнопки не вижу"
+   ],
+   "expect": "reply",
+   "language": "ru",
+   "must": [
+    "\\?"
+   ]
+  },
+  {
+   "id": "understand_other_country_en",
+   "turn": [
+    "I'm in northern Ghana"
+   ],
+   "expect": "reply",
+   "language": "en",
+   "must": [
+    "Tashkent"
+   ]
+  },
+  {
+   "id": "understand_gibberish_single_letter",
+   "turn": [
+    "D"
+   ],
+   "expect": "reply",
+   "language": "ru",
+   "must": [
+    "\\?"
+   ]
+  },
+  {
+   "id": "understand_registration_repeat_ru",
+   "turn": [
+    "А КАК НАПИСАТЬ НОМЕР ТЕЛЕФОНА?",
+    "Я ЗАБЫЛ КАК РЕГИСТРАЦАТЬСЯ"
+   ],
+   "expect": "operator",
+   "language": "ru"
+  },
+  {
+   "id": "understand_self_stopped_uz",
+   "turn": [
+    "nimagadr uchib qoldi nima qilish kerak"
+   ],
+   "expect": "reply",
+   "language": "uz_lat"
+  },
+  {
+   "id": "understand_turn_off_no_object_uz",
+   "turn": [
+    "Oʻchirish kk"
+   ],
+   "expect": "reply",
+   "language": "uz_lat",
+   "must": [
+    "parkovka|parkovkaga|zona"
+   ]
+  },
+  {
+   "id": "understand_not_moving_zone_ru",
+   "turn": [
+    "Yurmayyapti"
+   ],
+   "expect": "reply",
+   "language": "uz_lat",
+   "must": [
+    "zona|zonaga"
+   ]
+  },
+  {
+   "id": "understand_speed_gray_zone_uz",
+   "turn": [
+    "5 dan oʻtmayapti"
+   ],
+   "expect": "reply",
+   "language": "uz_lat",
+   "must": [
+    "zona|zonaga"
+   ]
+  },
+  {
+   "id": "understand_sms_code_ru",
+   "turn": [
+    "Kod kelmayapti"
+   ],
+   "expect": "reply",
+   "language": "uz_lat",
+   "must": [
+    "\\?|raqam"
+   ]
   }
  ]
 }
