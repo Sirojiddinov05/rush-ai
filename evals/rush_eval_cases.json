@@ -1094,11 +1094,8 @@
    "turn": [
     "Manda shtar bormi cumayaman"
    ],
-   "expect": "reply",
-   "language": "uz_lat",
-   "must": [
-    "nimani|aniqlash"
-   ]
+   "expect": "operator",
+   "language": "uz_lat"
   },
   {
    "id": "understand_start_no_button_ru",
