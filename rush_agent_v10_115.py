@@ -2640,7 +2640,7 @@ def rush_dialogue_facts(entries, sources):
         facts['simultaneous_rentals'] = multiple
     policy = json.loads((ROOT / 'rush_knowledge_verified.json').read_text(encoding='utf-8'))
     for entry in policy['entries']:
-        if entry.get('id') in ('account_sharing','two_people','qr','max_speed','red_zone','parking','rushnew','battery_runtime','delete_account','sms_code','registration','pause','parking_photo','zone_colors') and entry.get('route') == 'normal':
+        if entry.get('id') in ('account_sharing','two_people','qr','max_speed','red_zone','parking','rushnew','battery_runtime','delete_account','sms_code','registration','pause','parking_photo','zone_colors','min_age','end_rule_offer','passengers','powerbank_return') and entry.get('route') == 'normal':
             reference = rush_reference_text(entry['answer_ru'])
             if reference:
                 facts[entry['id']] = reference
