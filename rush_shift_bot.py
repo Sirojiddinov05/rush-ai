@@ -9,8 +9,13 @@ COMMANDS = [
     {"command": "add_operator", "description": "Добавить оператора"},
     {"command": "shift", "description": "Посмотреть или сменить дежурного"},
     {"command": "status", "description": "Посмотреть или сменить статус сервиса"},
+    {"command": "menu", "description": "Показать кнопки управления"},
 ]
 ADD_PROMPT = "Введите Telegram ID и точное имя исполнителя в Rush через пробел."
+STATUS_BUTTON = "📊 Статус сервиса"
+SHIFT_BUTTON = "👤 Дежурный"
+BUTTON_COMMANDS = {STATUS_BUTTON: "/status", SHIFT_BUTTON: "/shift"}
+ADMIN_ONLY = ("/shift", "/status", "/add_operator", "/menu")
 
 
 class ShiftBot:
@@ -25,7 +30,15 @@ class ShiftBot:
         self.started = int(time.time())
         self.menu_ready = False
         self.menu_admin = None
+        self.greeted = None
         self.next_poll = 0
+
+    def main_keyboard(self):
+        """Buttons that stay under the admin's input field."""
+        row = [SHIFT_BUTTON]
+        if self.status_labels:
+            row.insert(0, STATUS_BUTTON)
+        return {"keyboard": [row], "resize_keyboard": True, "is_persistent": True}
 
     def send(self, chat_id, text, keyboard=None):
         params = {"chat_id": chat_id, "text": text}
@@ -40,12 +53,19 @@ class ShiftBot:
         if chat.get("type") != "private" or not cid or user.get("id") != cid or user.get("is_bot"):
             return
         text = (msg.get("text") or "").strip()
+        text = BUTTON_COMMANDS.get(text, text)
+        operators = self.load()
+        is_admin = operators.get(self.admin, {}).get("chat_id") == cid
         # Leave one-time pairing codes to the existing local pairing workflow.
-        if text == "/start":
+        if text == "/start" and not is_admin:
             self.send(cid, f"Ваш Telegram ID: {cid}. Сообщите его администратору Rush.")
             return
-        operators = self.load()
-        if operators.get(self.admin, {}).get("chat_id") != cid:
+        if not is_admin:
+            if text.split("@", 1)[0].split(" ", 1)[0] in ADMIN_ONLY:
+                self.send(cid, "Эта команда доступна только администратору Rush. Ваш Telegram ID: " + str(cid))
+            return
+        if text in ("/start", "/menu"):
+            self.send(cid, "Кнопки управления под полем ввода.", self.main_keyboard())
             return
         context = msg.get("reply_to_message", {})
         previous = context.get("text", "")
@@ -72,7 +92,7 @@ class ShiftBot:
                 self.send(cid, "Имя не найдено. Откройте /shift или добавьте оператора через /add_operator.")
                 return
             self.set_shift(row["name"])
-            self.send(cid, "Новые тикеты и уведомления получит " + row["name"], {"remove_keyboard": True})
+            self.send(cid, "Новые тикеты и уведомления получит " + row["name"], self.main_keyboard())
         elif cmd == "/status" and self.status_labels and self.get_status and self.set_status:
             self.handle_status(cid, arg)
         elif cmd == "/add_operator":
@@ -130,7 +150,7 @@ class ShiftBot:
             self.send(cid, "Не удалось сохранить статус. Попробуйте ещё раз или используйте Choose Rush Status.cmd.")
             return
         self.send(cid, "Статус сервиса: " + labels[state] + ". Действует, пока его не сменят.",
-                  {"remove_keyboard": True})
+                  self.main_keyboard())
 
     def poll(self):
         if time.monotonic() < self.next_poll:
@@ -144,6 +164,13 @@ class ShiftBot:
                 scope = json.dumps({"type": "chat", "chat_id": admin_id})
                 self.api("setMyCommands", {"scope": scope, "commands": json.dumps(COMMANDS, ensure_ascii=False)})
                 self.menu_admin = admin_id
+            if not admin_id and self.greeted is None:
+                print("Telegram: администратор не привязан к боту, кнопки управления не появятся."
+                      " Запустите Setup Telegram.cmd.")
+                self.greeted = False
+            if admin_id and self.greeted != admin_id:
+                self.send(admin_id, "Rush AI запущен. Кнопки управления под полем ввода.", self.main_keyboard())
+                self.greeted = admin_id
             updates = self.api("getUpdates", {"offset": self.offset, "timeout": 0, "limit": 50,
                                                "allowed_updates": '["message"]'}, timeout=5)
             for update in updates:

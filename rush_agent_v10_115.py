@@ -1427,8 +1427,27 @@ def selftest():
     check('bot status by key',state['value']=='preparing')
     bot.handle(msg(111,'/status Сломано'))
     check('bot unknown status rejected',state['value']=='preparing' and 'нет' in sent[-1][1])
-    count=len(sent);bot.handle(msg(222,'/status Работает'))
-    check('bot status only for admin',state['value']=='preparing' and len(sent)==count)
+    bot.handle(msg(111,'/status preparing'))
+    check('bot shows menu buttons after change',sent[-1][2].get('keyboard')==[['📊 Статус сервиса','👤 Дежурный']]
+          and sent[-1][2].get('is_persistent'))
+    bot.handle(msg(111,'📊 Статус сервиса'))
+    check('bot status button works',sent[-1][0]==111 and 'Выберите новый статус' in sent[-1][1])
+    bot.handle(msg(111,'/start'))
+    check('bot start gives admin the buttons',sent[-1][2].get('keyboard')==[['📊 Статус сервиса','👤 Дежурный']])
+    bot.handle(msg(222,'/status Работает'))
+    check('bot status only for admin',state['value']=='preparing' and sent[-1][0]==222
+          and 'только администратору' in sent[-1][1] and 'keyboard' not in sent[-1][2])
+    count=len(sent);bot.handle(msg(222,'привет'))
+    check('bot ignores other text from non-admin',len(sent)==count)
+    bot.handle(msg(333,'/start'))
+    check('bot start tells new person their ID','333' in sent[-1][1] and 'keyboard' not in sent[-1][2])
+    calls=[];greet=ShiftBot(lambda m,p=None,timeout=None:calls.append((m,p)) or [],lambda:operators,lambda m:None,
+                            lambda n:None,lambda:'Nosir',v1018_operator_key,'Sirojiddinov Sirojiddin',
+                            status_labels=SERVICE_STATES,get_status=lambda:'working',set_status=lambda v:None)
+    greet.poll();greet.next_poll=0;greet.poll()
+    hello=[p for m,p in calls if m=='sendMessage']
+    check('bot greets admin with buttons once per start',len(hello)==1 and hello[0]['chat_id']==111
+          and 'Статус сервиса' in hello[0]['reply_markup'])
     check('general closure FAQ not urgent',not risk_flags('Как завершить поездку?','')['ongoing'])
     check('operator text not risk',not risk_flags('Когда запуск?','operator: Закройте поездку\ncustomer: Когда запуск?')['ongoing'])
     check('bepul not funds',not risk_flags('30 daqiqa bepul qanday olsa boladi?','')['money'])

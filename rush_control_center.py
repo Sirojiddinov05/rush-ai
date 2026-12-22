@@ -420,6 +420,8 @@ def selftest():
         (root / "rush_service_status.json").write_text('{"status":"active"}', encoding="utf-8")
         (appdata / "logs" / "evals_2026-12-22_0241.json").write_text('{"passed":87,"total":87,"usd":0.0931}', encoding="utf-8")
         (appdata / "logs" / "rush_2026-12-22.log").write_text("x", encoding="utf-8")
+        old_log = datetime(2026, 12, 22, 9, 0).timestamp()  # an hour before the test's "now"
+        os.utime(appdata / "logs" / "rush_2026-12-22.log", (old_log, old_log))
 
         s = collect_stats(root, appdata, datetime(2026, 12, 22, 10, 0))
         o = s["turns"]["outcomes"]
