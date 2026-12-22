@@ -30,6 +30,7 @@ ROOT = Path(__file__).resolve().parent
 APPDATA = Path(os.getenv("LOCALAPPDATA") or Path.home()) / "RushAI"
 PAGE = ROOT / "rush_control_center.html"
 PORT = 8765
+VERSION = "2026.12.22"  # keep in step with PAGE_VERSION in rush_control_center.html
 RUNNING_SECONDS = 180
 
 STATUS_LABELS = {"working": "Работает", "maintenance": "Улучшение сервиса",
@@ -95,6 +96,13 @@ def _last_log(logs):
     except OSError:
         return None
     return max((f.stat().st_mtime for f in files), default=None)
+
+
+def _mtime(path):
+    try:
+        return datetime.fromtimestamp(path.stat().st_mtime).isoformat(timespec="seconds")
+    except OSError:
+        return None
 
 
 def collect_stats(root=ROOT, appdata=APPDATA, now=None):
@@ -215,7 +223,28 @@ def collect_stats(root=ROOT, appdata=APPDATA, now=None):
         "usage": usage,
         "learning": {"examples": examples, "pending_review": pending},
         "config": {"model": CONFIG["model"], "max_calls": CONFIG["max_api_calls_per_reply"]},
+        "version": VERSION,
     })
+    try:
+        newest_eval = max(logs.glob("evals_*.json"), key=lambda p: p.stat().st_mtime, default=None)
+    except OSError:
+        newest_eval = None
+    local = r"%LOCALAPPDATA%\RushAI"
+    out["sources"] = [
+        {"name": "Реплики и ответы агента", "file": "rush_learning.sqlite3", "place": "папка проекта",
+         "rows": len(turns), "updated": _mtime(root / "rush_learning.sqlite3")},
+        {"name": "Передачи операторам", "file": "ticket_ownership.sqlite3", "place": local,
+         "rows": len(handoffs), "updated": _mtime(appdata / "ticket_ownership.sqlite3")},
+        {"name": "Запросы к OpenAI и расход", "file": "rush_live_usage.sqlite3", "place": "папка проекта",
+         "rows": usage["calls"], "updated": _mtime(root / "rush_live_usage.sqlite3")},
+        {"name": "Журнал работы агента", "file": "rush_*.log", "place": local + r"\logs", "rows": None,
+         "updated": out["agent"]["last_log"]},
+        {"name": "Последняя проверка evals", "file": newest_eval.name if newest_eval else "evals_*.json",
+         "place": local + r"\logs", "rows": out["evals"]["total"] if out["evals"] else None,
+         "updated": _mtime(newest_eval) if newest_eval else None},
+        {"name": "Статус сервиса", "file": "rush_service_status.json", "place": "папка проекта", "rows": None,
+         "updated": _mtime(root / "rush_service_status.json")},
+    ]
     return out
 
 
@@ -419,6 +448,10 @@ def selftest():
         check("graph links point to real nodes", all(a in ids and b in ids for a, b in g["links"]))
         check("graph ids are unique", len(ids) == len(g["nodes"]))
         check("topic of brakes is safety", topic_of("Проблемы с тормозами") == "safety" and topic_of("Промокод не работает") == "promo")
+        src = {x["file"]: x for x in s["sources"]}
+        check("sources list real row counts", src["rush_live_usage.sqlite3"]["rows"] == s["usage"]["calls"]
+              and src["rush_learning.sqlite3"]["rows"] > 0 and s["version"] == VERSION)
+        check("page and server versions match", f'PAGE_VERSION="{VERSION}"' in PAGE.read_text(encoding="utf-8"))
         check("unknown reason goes to model", reason_class("Клиент недоволен") == "model")
     print("Control center selftest:", "passed" if not failures else f"{len(failures)} failed")
     return 1 if failures else 0
