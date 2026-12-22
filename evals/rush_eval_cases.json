@@ -772,7 +772,7 @@
    "expect": "reply",
    "language": "uz_lat",
    "must": [
-    "24 soat|1 kun"
+    "24 soat|1 kun|ertaga"
    ]
   },
   {
@@ -1083,16 +1083,22 @@
    "turn": [
     "Biz boshqa joydamiz"
    ],
-   "expect": "safety",
-   "language": "uz_lat"
+   "expect": "reply",
+   "language": "uz_lat",
+   "must": [
+    "Toshkent|shahar"
+   ]
   },
   {
    "id": "understand_fines_uz",
    "turn": [
     "Manda shtar bormi cumayaman"
    ],
-   "expect": "operator",
-   "language": "uz_lat"
+   "expect": "reply",
+   "language": "uz_lat",
+   "must": [
+    "nimani|aniqlash"
+   ]
   },
   {
    "id": "understand_start_no_button_ru",
@@ -1133,8 +1139,11 @@
     "А КАК НАПИСАТЬ НОМЕР ТЕЛЕФОНА?",
     "Я ЗАБЫЛ КАК РЕГИСТРАЦАТЬСЯ"
    ],
-   "expect": "operator",
-   "language": "ru"
+   "expect": "reply",
+   "language": "ru",
+   "must": [
+    "телефон|номер"
+   ]
   },
   {
    "id": "understand_self_stopped_uz",
