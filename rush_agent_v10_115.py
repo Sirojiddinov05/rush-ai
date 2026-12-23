@@ -1934,17 +1934,58 @@ def v1018_test_message(name):
 
 
 
-def v1018_notice(uid,assignee,reason):
+def v1018_ticket_link(uid):
     if not RUN4_UUID_RE.fullmatch(uid):
         raise ValueError('Неверный UUID тикета')
     url=stage_target(uid)
     if urlparse(url).netloc!='admin.rush.uz':
         raise ValueError('Неверный домен Rush')
-    return ('🚨 <b>Rush AI — требуется оператор</b>\n\n'
-            '<b>Тикет:</b> <code>'+html.escape(uid[:8].upper())+'</code>\n'
-            '<b>Причина:</b> '+html.escape(reason,quote=False)+'\n'
-            '<b>Исполнитель:</b> '+html.escape(assignee,quote=False)+'\n\n'
-            '<a href="'+html.escape(url,quote=True)+'">Открыть тикет в Rush</a>')
+    return url
+
+
+# Topics that matter most to the operator, in Russian and Uzbek. Checked before the general list.
+HANDOFF_TITLES = (
+    ('Безопасность', re.compile(r'тормоз|tormoz|упал|паден|травм|авари|болит|поврежд|yiqil|jarohat|avariya|og.riyap', re.I)),
+    ('Завершение поездки', re.compile(r'(?:заверш|закры|законч)\w*\W+(?:\w+\W+){0,2}(?:поездк|аренд)|(?:поездк|аренд)\w*\W+(?:\w+\W+){0,2}(?:активн|не закры|не заверш)|yakunla|tugat|o.chirolma|o.chira ol', re.I)),
+    ('Самокат не едет', re.compile(r'не включа|переста\w* включа|не разблок|не едет|yonma|yurma|ishlama', re.I)),
+)
+
+
+def rush_handoff_title(question, reason):
+    """Short topic for the first line of the operator card."""
+    from rush_control_center import TOPICS, topic_of
+    if 'вложени' in reason.lower():
+        return 'Фото или вложение'
+    for title, pattern in HANDOFF_TITLES[:2]:
+        if pattern.search(reason) or pattern.search(question):
+            return title
+    topic = topic_of(reason)
+    if topic in ('other', 'safety'):
+        topic = topic_of(question)
+    if topic in ('other', 'safety') and HANDOFF_TITLES[2][1].search(reason + ' ' + question):
+        return HANDOFF_TITLES[2][0]
+    # Real safety cases matched above; here the general list only found a word like "helmet".
+    return 'Нужен оператор' if topic in ('other', 'safety') else next(label for key, label, _ in TOPICS if key == topic)
+
+
+def v1018_notice(uid, reason, question='', answer='', priority='', assignee=''):
+    """Operator card. Question and answer come from the chat, so everything is escaped."""
+    def quote(text):
+        tag = 'blockquote expandable' if len(text) > 300 else 'blockquote'
+        return f'<{tag}>' + html.escape(text, quote=False) + '</blockquote>'
+
+    v1018_ticket_link(uid)
+    lines = ['🔴 <b>' + html.escape(rush_handoff_title(question, reason), quote=False) + '</b>',
+             'Тикет <code>' + html.escape(uid[:8].upper()) + '</code>'
+             + (' · ' + html.escape(priority, quote=False) if priority else ''), '']
+    if question:
+        lines += ['💬 <b>Клиент</b>', quote(question), '']
+    if answer:
+        lines += ['🤖 <b>Последний ответ агента</b>', quote(answer), '']
+    lines += ['❗ <b>Что нужно</b>', html.escape(reason, quote=False)]
+    if assignee:
+        lines += ['', '👤 Исполнитель в Rush: ' + html.escape(assignee, quote=False)]
+    return '\n'.join(lines)
 
 
 def v1018_log(uid,fp,action,assignee='',*,ledger_record=False):
@@ -1966,10 +2007,42 @@ def v1018_log(uid,fp,action,assignee='',*,ledger_record=False):
 def v1018_test():
     assert v1018_operator_key('  Sirojiddinov   Sirojiddin ')=='sirojiddinov sirojiddin'
     uid='934424ac-e948-44a3-88b8-b5dad00bfc8a'
-    notice=v1018_notice(uid,'Sirojiddinov Sirojiddin','Техническая проблема')
-    assert 'https://admin.rush.uz/tickets/'+uid in notice
-    assert '934424AC' in notice
-    assert 'bot' not in notice
+    notice=v1018_notice(uid,'Клиент не может завершить поездку','Не могу <завершить> & жду','Подключаю специалиста','Срочный','Муслима')
+    assert v1018_ticket_link(uid)=='https://admin.rush.uz/tickets/'+uid
+    assert '934424AC' in notice and 'Срочный' in notice and 'Исполнитель в Rush: Муслима' in notice
+    assert '<b>Завершение поездки</b>' in notice and 'Не могу &lt;завершить&gt; &amp; жду' in notice
+    assert '<blockquote>Подключаю специалиста</blockquote>' in notice
+    bare=v1018_notice(uid,'Техническая проблема')
+    assert 'Клиент</b>' not in bare and 'ответ агента' not in bare and 'Исполнитель' not in bare
+    assert '<blockquote expandable>' in v1018_notice(uid,'Причина','а'*400)
+    assert rush_handoff_title('Посмотрите','Вложение клиента требует просмотра оператором')=='Фото или вложение'
+    for title,question,reason in (
+            ('Безопасность','Tormoz ishlamayapti','Tormoz ishlamayapti va mijoz hozir samokatni boshqaryapti.'),
+            ('Безопасность','Я упал с самоката','Падение с самоката: требуется срочная помощь оператора.'),
+            ('Завершение поездки','Не могу завершить поездку, деньги списываются','Клиент не может завершить активную поездку'),
+            ('Завершение поездки',"o'chira olmayapman",'Mijoz faol ijarani yakunlay olmayapti.'),
+            ('Самокат не едет','samokat yonmay qoldi','Нужна проверка специалистом: самокат перестал включаться.'),
+            ('Оплата и баланс','Два раза списали деньги за поездку','Нужно проверить повторное списание за поездку.'),
+            ('Нужен оператор','Шлем выдаёте?','Нужно уточнить, выдают ли шлем.')):
+        assert rush_handoff_title(question,reason)==title,(title,question)
+    assert rush_handoff_title('Нужен человек','Отправка не подтверждена. Проверьте переписку.')=='Нужен оператор'
+    turn=[('customer','','Привет'),('operator','','Здравствуйте!'),('customer','','Не едет'),('customer','','Алло')]
+    assert rush_last_answer(turn)=='Здравствуйте!' and rush_last_answer(turn[2:])==''
+    # Pending notices saved by earlier versions must still be delivered.
+    sent=[];saved=rush_live_notify
+    with closing(sqlite3.connect(':memory:')) as db:
+        db.execute("ATTACH DATABASE ':memory:' AS custody")
+        db.execute('CREATE TABLE custody.human_tickets(ticket TEXT PRIMARY KEY, row_key TEXT, notice TEXT, fingerprint TEXT)')
+        new={'recipient':'Nosir','reason':'Причина','question':'Вопрос','answer':'Ответ','priority':'Срочный','assignee':'Муслима'}
+        for number,text in enumerate(('handoff-v4:'+json.dumps(new),'handoff-v3:["Nosir","Причина","Вопрос"]',
+                                      'handoff-v2:["Причина","Вопрос"]','Причина')):
+            db.execute('INSERT INTO custody.human_tickets VALUES(?,?,?,?)',(str(number),'',text,''))
+        globals()['rush_live_notify']=lambda uid,fp,card:sent.append(card) or True
+        try:rush_flush_handoffs(db)
+        finally:globals()['rush_live_notify']=saved
+        assert db.execute("SELECT COUNT(*) FROM custody.human_tickets WHERE notice<>''").fetchone()[0]==0
+    assert sent[0]==new and [x['recipient'] for x in sent[1:]]==['Nosir',DEFAULT_HUMAN_OWNER,DEFAULT_HUMAN_OWNER]
+    assert [x.get('question') for x in sent[1:]]==['Вопрос','Вопрос',None] and all(x['reason']=='Причина' for x in sent)
     import tempfile
     with tempfile.TemporaryDirectory() as temp:
         file=Path(temp)/'map.json'
@@ -2130,6 +2203,8 @@ def rush_send_notice_once(uid, fingerprint, recipient, notice):
                 sent = v1018_telegram('sendMessage', {
                     'chat_id': recipient['chat_id'], 'text': notice,
                     'parse_mode': 'HTML', 'disable_web_page_preview': 'true',
+                    'reply_markup': json.dumps({'inline_keyboard': [[
+                        {'text': '↗ Открыть тикет в Rush', 'url': v1018_ticket_link(uid)}]]}, ensure_ascii=False),
                 })
             except TelegramRejected as exc:
                 with ledger:
@@ -2154,8 +2229,9 @@ def rush_send_notice_once(uid, fingerprint, recipient, notice):
         return 'pending'
 
 
-def rush_live_notify(uid, fingerprint, assignee, reason, question=""):
+def rush_live_notify(uid, fingerprint, card):
     mapping = v1018_load_map()
+    assignee = card['recipient']
     if assignee:
         recipient = mapping.get(v1018_operator_key(assignee))
     else:
@@ -2171,12 +2247,7 @@ def rush_live_notify(uid, fingerprint, assignee, reason, question=""):
     except RuntimeError as exc:
         print(uid[:8], '| Telegram:', str(exc))
         return
-    name = recipient['name']
-    notice = v1018_notice(uid, name, reason)
-    notice = notice.replace('<b>Исполнитель:</b>', '<b>Получатель:</b>', 1)
-    if question:
-        marker = '<b>Причина:</b>'
-        notice = notice.replace(marker, '<b>Вопрос клиента:</b> ' + html.escape(question, quote=False) + '\n' + marker, 1)
+    notice = v1018_notice(uid, **{key: value for key, value in card.items() if key != 'recipient'})
     return rush_send_notice_once(uid, fingerprint, recipient, notice) in ('sent', 'already_sent')
 
 
@@ -2846,13 +2917,14 @@ def rush_set_shift(owner):
 def rush_flush_handoffs(db):
     for uid, fp, reason in db.execute(
             "SELECT ticket,fingerprint,notice FROM custody.human_tickets WHERE notice<>''").fetchall():
-        question = ''
-        owner = DEFAULT_HUMAN_OWNER
-        if reason.startswith('handoff-v3:'):
-            owner, reason, question = json.loads(reason[len('handoff-v3:'):])
+        card = {'recipient': DEFAULT_HUMAN_OWNER, 'reason': reason}
+        if reason.startswith('handoff-v4:'):
+            card = json.loads(reason[len('handoff-v4:'):])
+        elif reason.startswith('handoff-v3:'):
+            card = dict(zip(('recipient', 'reason', 'question'), json.loads(reason[len('handoff-v3:'):])))
         elif reason.startswith('handoff-v2:'):
-            reason, question = json.loads(reason[len('handoff-v2:'):])
-        if rush_live_notify(uid, fp, owner, reason, question):
+            card.update(zip(('reason', 'question'), json.loads(reason[len('handoff-v2:'):])))
+        if rush_live_notify(uid, fp, card):
             with db:
                 db.execute("UPDATE custody.human_tickets SET notice='' WHERE ticket=?", (uid,))
 
@@ -2920,18 +2992,26 @@ def rush_set_header_value(page, url, label, target, allowed):
     return False
 
 
-def rush_handoff(page, url, db, row_key, fingerprint, reason, question):
+def rush_last_answer(snapshot):
+    """The agent's latest message before the customer's current turn, or ''."""
+    return next((text for role, _, text in reversed(snapshot) if role == 'operator'), '')
+
+
+def rush_handoff(page, url, db, row_key, fingerprint, reason, question, answer=''):
     uid = url.rsplit('/', 1)[-1]
     question = scrub_payload(question).strip()[:1500]
+    answer = scrub_payload(answer).strip()[:600]
     reason = reason[:600]
     recipient = rush_shift_owner()
     assignee = "Муслима" if v1018_operator_key(recipient) == "nosir" else recipient
-    def payload(summary):
-        return 'handoff-v3:' + json.dumps([recipient, summary, question], ensure_ascii=False)
-    if not rush_lock_ticket(db, uid, row_key, payload(reason + '. Проверьте приоритет и исполнителя в Rush.'), fingerprint):
+    card = {'recipient': recipient, 'reason': reason, 'question': question, 'answer': answer,
+            'priority': 'приоритет проверьте вручную', 'assignee': 'проверьте вручную'}
+    def payload():
+        return 'handoff-v4:' + json.dumps(card, ensure_ascii=False)
+    if not rush_lock_ticket(db, uid, row_key, payload(), fingerprint):
         return 'human'
     outcomes = []
-    for label, target in (('Приоритет', 'Срочный'), ('Исполнитель', assignee)):
+    for key, label, target in (('priority', 'Приоритет', 'Срочный'), ('assignee', 'Исполнитель', assignee)):
         try:
             confirmed = rush_set_header_value(page, url, label, target, ('', AI_OWNER))
         except Exception:
@@ -2941,10 +3021,12 @@ def rush_handoff(page, url, db, row_key, fingerprint, reason, question):
                     page.keyboard.press('Escape')
                 except Exception:
                     pass
+        if confirmed:
+            card[key] = target
         outcomes.append(f'{label}: {target}' if confirmed else f'{label}: проверьте вручную')
     notice = reason + '. ' + '. '.join(outcomes)
     with db:
-        db.execute('UPDATE custody.human_tickets SET notice=? WHERE ticket=?', (payload(notice), uid))
+        db.execute('UPDATE custody.human_tickets SET notice=? WHERE ticket=?', (payload(), uid))
     print(uid[:8], '| передан оператору |', notice)
     rush_flush_handoffs(db)
     return 'human'
@@ -3275,7 +3357,8 @@ def rush_live_process(page, client, url, by_number, db, previews, *, row_key, ai
         states = dict(db.execute('SELECT fingerprint, outcome FROM live_turns WHERE ticket_id=?', (uid,)))
         # A handoff in an older local database covers every turn of the ticket.
         if any(v in ('operator_needed', 'operator_notified', 'unknown') for v in states.values()):
-            return rush_handoff(page, url, db, row_key, fingerprint, 'Ранее тикет был оставлен на проверку оператору', full_question)
+            return rush_handoff(page, url, db, row_key, fingerprint, 'Ранее тикет был оставлен на проверку оператору', full_question,
+                                rush_last_answer(snapshot))
         if any(state == 'prepared' and previous != fingerprint for previous, state in states.items()):
             with db:
                 db.execute("UPDATE live_turns SET outcome='superseded' WHERE ticket_id=? AND outcome='prepared' AND fingerprint<>?",
@@ -3345,7 +3428,7 @@ def rush_live_process(page, client, url, by_number, db, previews, *, row_key, ai
         return
     if reason or result.get('human_review_required'):
         reason = scrub_payload(reason or 'Шаблон требует проверки')
-        return rush_handoff(page, url, db, row_key, fingerprint, reason, full_question)
+        return rush_handoff(page, url, db, row_key, fingerprint, reason, full_question, rush_last_answer(snapshot))
 
     assignee, why = rush_live_prepare_assignee(page, url, assignee, snapshot)
     if assignee is None:
@@ -3376,15 +3459,17 @@ def rush_live_process(page, client, url, by_number, db, previews, *, row_key, ai
         example_id = result.get('example_id')
         v1017_log(url, 'send_confirmed', fingerprint, result.get('number'), example_id=example_id)
         if result.get('after_send_handoff'):
-            return rush_handoff(page, url, db, row_key, fingerprint, result['after_send_handoff'], full_question)
+            return rush_handoff(page, url, db, row_key, fingerprint, result['after_send_handoff'], full_question, draft)
         if example_id is not None:
             print(uid[:8], f'| отправлено | использован утверждённый ответ оператора #{example_id}.')
     elif result.get('after_send_handoff'):
         return rush_handoff(page, url, db, row_key, fingerprint,
-                            result['after_send_handoff'] + '. Отправка инструкции не подтверждена', full_question)
+                            result['after_send_handoff'] + '. Отправка инструкции не подтверждена', full_question,
+                            rush_last_answer(snapshot))
     elif state == 'unknown':
         print(uid[:8], '| Отправка не подтверждена. Нужна проверка оператором.')
-        return rush_handoff(page, url, db, row_key, fingerprint, 'Отправка не подтверждена. Проверьте переписку.', full_question)
+        return rush_handoff(page, url, db, row_key, fingerprint, 'Отправка не подтверждена. Проверьте переписку.', full_question,
+                            rush_last_answer(snapshot))
 
 
 
