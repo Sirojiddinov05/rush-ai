@@ -207,6 +207,10 @@ RUSH_TURN_API_LIMIT = CONFIG['max_api_calls_per_reply']
 RUSH_TURN_API = ContextVar('rush_turn_api', default=None)
 
 
+# Result of the latest model request, shown in the Telegram summary.
+OPENAI_LAST = {'ok': None, 'at': None, 'error': ''}
+
+
 class RushTurnBudgetExceeded(RuntimeError):
     pass
 
@@ -220,8 +224,13 @@ def ask(client, instructions, data, max_tokens=350, *, effort='none'):
     USAGE['calls']+=1
     ticket = f'{turn[0][:8]} | ' if turn else ''
     print(f'[{rush_request_clock()} Ташкент] {ticket}OpenAI: отправляю запрос №{USAGE["calls"]}', flush=True)
-    res=client.responses.create(model=MODEL,instructions=instructions,
-        input=json.dumps(scrub_payload(data),ensure_ascii=False,separators=(',', ':')),max_output_tokens=max_tokens,reasoning={'effort':effort},store=False)
+    try:
+        res=client.responses.create(model=MODEL,instructions=instructions,
+            input=json.dumps(scrub_payload(data),ensure_ascii=False,separators=(',', ':')),max_output_tokens=max_tokens,reasoning={'effort':effort},store=False)
+    except Exception as exc:
+        OPENAI_LAST.update(ok=False, at=time.time(), error=type(exc).__name__)
+        raise
+    OPENAI_LAST.update(ok=True, at=time.time(), error='')
     if MODE_ARG in ('rush-live', 'ai-draft', 'ai-send-test'):
         rush_live_record(res)
     usage=getattr(res,'usage',None)
@@ -1448,6 +1457,74 @@ def selftest():
     hello=[p for m,p in calls if m=='sendMessage']
     check('bot greets admin with buttons once per start',len(hello)==1 and hello[0]['chat_id']==111
           and 'Статус сервиса' in hello[0]['reply_markup'])
+    import rush_shift_bot
+    with tempfile.TemporaryDirectory() as tmp:
+        api_calls=[];updates=[];live={'status':'working','shift':'Nosir','api_error':None}
+        def panel_api(method,params=None,timeout=None):
+            if live['api_error'] and method in live['api_error']:raise live['api_error'][method]
+            api_calls.append((method,params))
+            if method=='sendMessage':return {'message_id':len(api_calls)}
+            return [updates.pop(0)] if method=='getUpdates' and updates else []
+        def make_panel():
+            return ShiftBot(panel_api,lambda:operators,lambda m:None,lambda n:live.update(shift=n),lambda:live['shift'],
+                            v1018_operator_key,'Sirojiddinov Sirojiddin',status_labels=SERVICE_STATES,
+                            get_status=lambda:live['status'],set_status=lambda v:live.update(status=v),
+                            check_openai=lambda:(False,'ключ недействителен (401)'),
+                            get_stats=lambda:{'tickets':7,'sent':5,'handoff':2,'calls':12},panel_file=Path(tmp)/'panel.json')
+        def tick():
+            panel.next_poll=0;panel.poll()
+        def last(method):
+            return [p for m,p in api_calls if m==method][-1]
+        def press(label,user=111,run=None):
+            shown=[p for m,p in api_calls if m in ('sendMessage','editMessageText') and 'inline_keyboard' in p.get('reply_markup','')][-1]
+            data=next(b['callback_data'] for r in json.loads(shown['reply_markup'])['inline_keyboard'] for b in r if label in b['text'])
+            if run:data=run+':'+data.split(':',1)[1]
+            updates.append({'update_id':len(api_calls),'callback_query':{'id':'1','from':{'id':user},'data':data,
+                            'message':{'message_id':1,'chat':{'id':user,'type':'private'}}}})
+            tick()
+        panel=make_panel();panel.note_rush(True);tick()
+        text=last('sendMessage')['text'];number=panel.panel['message_id']
+        check('panel shows connections and numbers','Агент: ✅ работает' in text and 'Rush: ✅' in text
+              and 'OpenAI: ❌ ключ недействителен' in text and 'Тикетов: 7' in text and 'Передано оператору: 2' in text)
+        check('panel is pinned',last('pinChatMessage')['message_id']==number)
+        count=len(api_calls);tick()
+        check('panel is not edited too often',not any(m=='editMessageText' for m,p in api_calls[count:]))
+        panel.next_panel=0;tick()
+        check('panel updates itself in the same message',last('editMessageText')['message_id']==number)
+        press('Пауза',user=222)
+        check('panel ignores other people',not panel.paused)
+        press('Пауза',run='1')
+        check('panel ignores presses from an earlier run',not panel.paused)
+        press('Пауза')
+        check('panel pause button',panel.paused and 'на паузе' in last('editMessageText')['text']
+              and 'Продолжить' in last('editMessageText')['reply_markup'])
+        press('Продолжить')
+        check('panel resume button',not panel.paused and 'Пауза агента' in last('editMessageText')['reply_markup'])
+        press('Статус сервиса');press('Улучшение сервиса')
+        check('panel changes service status',live['status']=='maintenance' and 'Статус сервиса: Улучшение' in last('editMessageText')['text'])
+        press('Дежурный');press('Sirojiddinov')
+        check('panel changes the shift',live['shift']=='Sirojiddinov Sirojiddin' and 'Дежурный: Sirojiddinov' in last('editMessageText')['text'])
+        panel=make_panel();tick()
+        check('panel continues after restart',panel.panel['message_id']==number and last('editMessageText')['message_id']==number)
+        live['api_error']={'editMessageText':TelegramRejected('editMessageText',400,None)};panel.next_panel=0;tick()
+        check('deleted panel is sent again',panel.panel['message_id']!=number)
+        number=panel.panel['message_id']
+        live['api_error']={'editMessageText':TelegramRejected('editMessageText',429,None)};panel.next_panel=0;tick()
+        check('busy Telegram does not duplicate the panel',panel.panel['message_id']==number)
+        live['api_error']=None
+        panel.note_rush(False,'нет интернета');panel.note_rush(True)
+        check('short Rush outage is not reported',not panel.outbox)
+        panel.note_rush(False,'нет интернета');panel.rush_down_at-=rush_shift_bot.RUSH_ALERT_SECONDS
+        panel.note_rush(False,'нет интернета');panel.note_rush(False,'нет интернета')
+        check('long Rush outage reported once',len(panel.outbox)==1 and 'нет интернета' in panel.outbox[0])
+        live['api_error']={'sendMessage':RuntimeError('нет связи')};tick()
+        check('alert waits while Telegram is offline',len(panel.outbox)==1)
+        live['api_error']=None;panel.note_rush(True);tick()
+        texts=[p['text'] for m,p in api_calls if m=='sendMessage']
+        check('alert and recovery delivered in order',not panel.outbox and '⚠️' in texts[-2] and 'восстановлена' in texts[-1])
+        panel.farewell('закрыто окно браузера')
+        check('panel and message say that the agent stopped','остановлен' in last('editMessageText')['text']
+              and 'reply_markup' not in last('editMessageText') and 'закрыто окно браузера' in last('sendMessage')['text'])
     check('general closure FAQ not urgent',not risk_flags('Как завершить поездку?','')['ongoing'])
     check('operator text not risk',not risk_flags('Когда запуск?','operator: Закройте поездку\ncustomer: Когда запуск?')['ongoing'])
     check('bepul not funds',not risk_flags('30 daqiqa bepul qanday olsa boladi?','')['money'])
@@ -1734,6 +1811,7 @@ def v1018_token():
 class TelegramRejected(RuntimeError):
     def __init__(self, method, code, retry_after):
         super().__init__(f'Telegram отклонил {method} (код {code}).')
+        self.code = code
         self.retry_after = max(60, retry_after) if type(retry_after) is int else 60
 
 
@@ -3563,6 +3641,42 @@ def rush_live_connections(client):
         raise SystemExit('Проверка Telegram: ' + str(exc)) from None
 
 
+def rush_bot_check_openai(client):
+    """Free reachability check for the Telegram summary, plus the latest real request."""
+    from rush_shift_bot import clock
+    try:
+        client.with_options(timeout=8, max_retries=0).models.retrieve(MODEL)
+    except Exception as exc:
+        code = getattr(exc, 'status_code', None)
+        return False, 'ключ недействителен (401)' if code == 401 else 'не отвечает: ' + (
+            f'HTTP {code}' if code else type(exc).__name__)
+    if OPENAI_LAST['ok'] is False:
+        return False, f"сервер доступен, но запрос в {clock(OPENAI_LAST['at'])} не прошёл: {OPENAI_LAST['error']}"
+    if OPENAI_LAST['ok']:
+        return True, 'есть связь, последний ответ модели в ' + clock(OPENAI_LAST['at'])
+    return True, 'есть связь'
+
+
+def rush_bot_stats():
+    """Numbers for today from the same code as the control center. None when unreadable."""
+    try:
+        from rush_control_center import collect_stats
+        stats = collect_stats()
+        return {'tickets': stats['tickets']['today'], 'sent': stats['turns']['outcomes_today'].get('sent', 0),
+                'handoff': stats['handoffs']['today'], 'calls': stats['usage']['calls_today']}
+    except Exception:
+        return None  # The panel says that the numbers are unavailable.
+
+
+def rush_link_problem(auth):
+    """Why the Rush list is unavailable, in words for the operator."""
+    if auth.get('network_unavailable'):
+        return 'нет интернета или не найден адрес admin.rush.uz'
+    if auth.get('waiting'):
+        return 'нужен вход в Rush в окне Chrome'
+    return 'список тикетов не загрузился'
+
+
 def rush_disable_browser_password_prompt(profile):
     preferences = profile / 'Default' / 'Preferences'
     try:
@@ -3634,17 +3748,23 @@ def rush_live_main(client, credentials, *, ai_preview=False, ai_live=False):
         rush_live_memory(db)
         rush_disable_browser_password_prompt(PROFILE)
         context = rush_open_browser(playwright, viewport={'width': 1365, 'height': 850})
+        commands = None
+        stop_reason = ''
         try:
-            commands = None
             if ai_live:
                 from rush_shift_bot import ShiftBot
                 commands = ShiftBot(v1018_telegram, v1018_load_map, v1018_save_map,
                                     rush_set_shift, rush_shift_owner, v1018_operator_key, DEFAULT_HUMAN_OWNER,
                                     status_labels=SERVICE_STATES, get_status=load_service_status,
-                                    set_status=lambda state: save_service_status(state, via='telegram'))
+                                    set_status=lambda state: save_service_status(state, via='telegram'),
+                                    check_openai=lambda: rush_bot_check_openai(client), get_stats=rush_bot_stats,
+                                    panel_file=lockdir / 'telegram_panel.json')
             page = context.pages[0] if context.pages else context.new_page()
             auth = {'waiting': False}
             while not rush_live_reload_list(page, credentials, auth, quiet=False):
+                if commands:
+                    commands.note_rush(False, rush_link_problem(auth))
+                    commands.poll()
                 page.wait_for_timeout(10000)
             while datetime.now(RUN4_TZ).replace(tzinfo=None) < cutoff:
                 page.wait_for_timeout(500)
@@ -3653,7 +3773,21 @@ def rush_live_main(client, credentials, *, ai_preview=False, ai_live=False):
             last_summary = None
             while True:
                 if commands:
+                    commands.note_rush(list_ready, rush_link_problem(auth))
                     commands.poll()
+                    if commands.paused:
+                        # Keep the buttons, pending notices and the connection check alive.
+                        next_check = 0
+                        while commands.paused:
+                            rush_flush_handoffs(db)
+                            if time.monotonic() >= next_check:
+                                list_ready = rush_live_reload_list(page, credentials, auth)
+                                commands.note_rush(list_ready, rush_link_problem(auth))
+                                next_check = time.monotonic() + 30
+                            page.wait_for_timeout(1000)
+                            commands.poll()
+                        list_ready = rush_live_reload_list(page, credentials, auth)
+                        continue
                 if not list_ready:
                     page.wait_for_timeout(10000)
                     list_ready = rush_live_reload_list(page, credentials, auth)
@@ -3680,7 +3814,9 @@ def rush_live_main(client, credentials, *, ai_preview=False, ai_live=False):
                 eligible = eligible + [r for r in owned if not r.get('ticket_link') and rush_row_key(r) not in known_keys]
                 fresh_ids = set()
                 for candidate, occurrence in rush_live_row_occurrences(eligible):
-                    if not list_ready or len(fresh_ids) >= 3:
+                    if commands:
+                        commands.poll()
+                    if not list_ready or len(fresh_ids) >= 3 or (commands and commands.paused):
                         break
                     matches = [row for row in run4_rows(page)
                                if run4_row_identity(row) == run4_row_identity(candidate)]
@@ -3728,7 +3864,9 @@ def rush_live_main(client, credentials, *, ai_preview=False, ai_live=False):
                 # Revisit tracked conversations, including active tickets recovered on startup.
                 checked = 0
                 for uid, (url, key) in sorted(tracked.items(), key=lambda item: last_visit.get(item[0], 0)):
-                    if checked >= 4:
+                    if commands:
+                        commands.poll()
+                    if checked >= 4 or (commands and commands.paused):
                         break
                     if uid in fresh_ids:
                         continue
@@ -3785,9 +3923,13 @@ def rush_live_main(client, credentials, *, ai_preview=False, ai_live=False):
             print('Rush AI Live остановлен.')
         except Exception as exc:
             if type(exc).__name__ != 'TargetClosedError' and 'Connection closed' not in str(exc):
+                stop_reason = 'ошибка ' + type(exc).__name__
                 raise
+            stop_reason = 'закрыто окно браузера'
             print('Rush AI Live остановлен: окно браузера закрыто.')
         finally:
+            if commands:
+                commands.farewell(stop_reason)
             try:
                 context.close()
             except Exception:
