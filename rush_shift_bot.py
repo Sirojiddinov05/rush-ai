@@ -35,7 +35,7 @@ def clock(stamp):
 class ShiftBot:
     def __init__(self, api, load, save, set_shift, current, key, admin,
                  status_labels=None, get_status=None, set_status=None,
-                 check_openai=None, get_stats=None, panel_file=None):
+                 check_openai=None, get_stats=None, panel_file=None, on_handoff=None):
         self.api, self.load, self.save = api, load, save
         self.status_labels = status_labels or {}
         self.get_status, self.set_status = get_status, set_status
@@ -49,6 +49,8 @@ class ShiftBot:
         self.next_poll = 0
         # check_openai() -> (ok, text); get_stats() -> numbers for today or None.
         self.check_openai, self.get_stats = check_openai, get_stats
+        # on_handoff(ticket, mark, chat_id, message_id, operator) -> note for the operator.
+        self.on_handoff = on_handoff
         self.paused_at = None
         self.rush_ok = None
         self.rush_ok_at = None
@@ -236,7 +238,12 @@ class ShiftBot:
         stats = self.get_stats() if self.get_stats else None
         if stats:
             lines += ["", "📈 Сегодня", f"Тикетов: {stats['tickets']}", f"Ответов отправлено: {stats['sent']}",
-                      f"Передано оператору: {stats['handoff']}", f"Запросов к OpenAI: {stats['calls']}"]
+                      f"Передано оператору: {stats['handoff']}"]
+            cards = stats.get("cards")
+            if cards:
+                lines.append(f"Отметки операторов: ждут {cards['waiting']}, в работе {cards['taken']},"
+                             f" решено {cards['done']}")
+            lines += [f"Запросов к OpenAI: {stats['calls']}"]
         elif self.get_stats:
             lines += ["", "📈 Цифры за сегодня сейчас недоступны"]
         lines.append("")
@@ -311,9 +318,24 @@ class ShiftBot:
             self.new_panel(chat_id)  # The admin deleted the message.
         self.next_panel = time.monotonic() + PANEL_SECONDS
 
+    def answer_button(self, query, note):
+        try:
+            self.api("answerCallbackQuery", {"callback_query_id": query["id"], "text": note})
+        except RuntimeError:
+            pass  # Telegram drops the confirmation when the agent was busy; the message still updates.
+
     def handle_button(self, query):
-        """A press on a button inside the panel."""
-        chat_id = query.get("message", {}).get("chat", {}).get("id")
+        """A press on a button inside the panel or an operator card."""
+        message = query.get("message", {})
+        chat_id = message.get("chat", {}).get("id")
+        if str(query.get("data", "")).startswith("handoff:"):
+            operator = next((r for r in self.load().values() if r["chat_id"] == chat_id), None)
+            if self.on_handoff and operator and query.get("from", {}).get("id") == chat_id:
+                mark, _, ticket = query["data"][len("handoff:"):].partition(":")
+                note = self.on_handoff(ticket, mark, chat_id, message.get("message_id"), operator["name"])
+                self.answer_button(query, note)
+                self.next_panel = 0
+            return
         admin_id = self.load().get(self.admin, {}).get("chat_id")
         if not admin_id or query.get("from", {}).get("id") != admin_id or chat_id != admin_id:
             return
@@ -349,10 +371,7 @@ class ShiftBot:
                 note = "Новые тикеты получит " + row["name"]
                 self.panel_view = "main"
         self.next_panel = 0
-        try:
-            self.api("answerCallbackQuery", {"callback_query_id": query["id"], "text": note})
-        except RuntimeError:
-            pass  # Telegram drops the confirmation when the agent was busy; the panel still updates.
+        self.answer_button(query, note)
 
     def farewell(self, reason=""):
         """Tell the admin that the agent stopped: after this nobody answers the buttons."""
