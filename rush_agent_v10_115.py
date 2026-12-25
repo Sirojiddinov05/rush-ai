@@ -207,6 +207,10 @@ RUSH_TURN_API_LIMIT = CONFIG['max_api_calls_per_reply']
 RUSH_TURN_API = ContextVar('rush_turn_api', default=None)
 
 
+# Result of the latest model request, shown in the Telegram summary.
+OPENAI_LAST = {'ok': None, 'at': None, 'error': ''}
+
+
 class RushTurnBudgetExceeded(RuntimeError):
     pass
 
@@ -220,8 +224,13 @@ def ask(client, instructions, data, max_tokens=350, *, effort='none'):
     USAGE['calls']+=1
     ticket = f'{turn[0][:8]} | ' if turn else ''
     print(f'[{rush_request_clock()} Ташкент] {ticket}OpenAI: отправляю запрос №{USAGE["calls"]}', flush=True)
-    res=client.responses.create(model=MODEL,instructions=instructions,
-        input=json.dumps(scrub_payload(data),ensure_ascii=False,separators=(',', ':')),max_output_tokens=max_tokens,reasoning={'effort':effort},store=False)
+    try:
+        res=client.responses.create(model=MODEL,instructions=instructions,
+            input=json.dumps(scrub_payload(data),ensure_ascii=False,separators=(',', ':')),max_output_tokens=max_tokens,reasoning={'effort':effort},store=False)
+    except Exception as exc:
+        OPENAI_LAST.update(ok=False, at=time.time(), error=type(exc).__name__)
+        raise
+    OPENAI_LAST.update(ok=True, at=time.time(), error='')
     if MODE_ARG in ('rush-live', 'ai-draft', 'ai-send-test'):
         rush_live_record(res)
     usage=getattr(res,'usage',None)
@@ -1448,6 +1457,82 @@ def selftest():
     hello=[p for m,p in calls if m=='sendMessage']
     check('bot greets admin with buttons once per start',len(hello)==1 and hello[0]['chat_id']==111
           and 'Статус сервиса' in hello[0]['reply_markup'])
+    import rush_shift_bot
+    with tempfile.TemporaryDirectory() as tmp:
+        marks=[];api_calls=[];updates=[];live={'status':'working','shift':'Nosir','api_error':None}
+        def panel_api(method,params=None,timeout=None):
+            if live['api_error'] and method in live['api_error']:raise live['api_error'][method]
+            api_calls.append((method,params))
+            if method=='sendMessage':return {'message_id':len(api_calls)}
+            return [updates.pop(0)] if method=='getUpdates' and updates else []
+        def make_panel():
+            return ShiftBot(panel_api,lambda:operators,lambda m:None,lambda n:live.update(shift=n),lambda:live['shift'],
+                            v1018_operator_key,'Sirojiddinov Sirojiddin',status_labels=SERVICE_STATES,
+                            get_status=lambda:live['status'],set_status=lambda v:live.update(status=v),
+                            check_openai=lambda:(False,'ключ недействителен (401)'),
+                            get_stats=lambda:{'tickets':7,'sent':5,'handoff':2,'calls':12,
+                                              'cards':{'waiting':3,'taken':1,'done':4}},
+                            panel_file=Path(tmp)/'panel.json',on_handoff=lambda *args:marks.append(args) or 'готово')
+        def tick():
+            panel.next_poll=0;panel.poll()
+        def last(method):
+            return [p for m,p in api_calls if m==method][-1]
+        def press(label,user=111,run=None):
+            shown=[p for m,p in api_calls if m in ('sendMessage','editMessageText') and 'inline_keyboard' in p.get('reply_markup','')][-1]
+            data=next(b['callback_data'] for r in json.loads(shown['reply_markup'])['inline_keyboard'] for b in r if label in b['text'])
+            if run:data=run+':'+data.split(':',1)[1]
+            updates.append({'update_id':len(api_calls),'callback_query':{'id':'1','from':{'id':user},'data':data,
+                            'message':{'message_id':1,'chat':{'id':user,'type':'private'}}}})
+            tick()
+        panel=make_panel();panel.note_rush(True);tick()
+        text=last('sendMessage')['text'];number=panel.panel['message_id']
+        check('panel shows connections and numbers','Агент: ✅ работает' in text and 'Rush: ✅' in text
+              and 'OpenAI: ❌ ключ недействителен' in text and 'Тикетов: 7' in text and 'Передано оператору: 2' in text)
+        check('panel is pinned',last('pinChatMessage')['message_id']==number)
+        count=len(api_calls);tick()
+        check('panel is not edited too often',not any(m=='editMessageText' for m,p in api_calls[count:]))
+        panel.next_panel=0;tick()
+        check('panel updates itself in the same message',last('editMessageText')['message_id']==number)
+        check('panel shows operator marks','ждут 3, в работе 1, решено 4' in text)
+        def card_press(user):
+            updates.append({'update_id':len(api_calls),'callback_query':{'id':'2','from':{'id':user},'data':'handoff:taken:abc',
+                            'message':{'message_id':70,'chat':{'id':user,'type':'private'}}}});tick()
+        card_press(222);card_press(333)
+        check('operator marks a card, a stranger cannot',marks==[('abc','taken',222,70,'Nosir')])
+        press('Пауза',user=222)
+        check('panel ignores other people',not panel.paused)
+        press('Пауза',run='1')
+        check('panel ignores presses from an earlier run',not panel.paused)
+        press('Пауза')
+        check('panel pause button',panel.paused and 'на паузе' in last('editMessageText')['text']
+              and 'Продолжить' in last('editMessageText')['reply_markup'])
+        press('Продолжить')
+        check('panel resume button',not panel.paused and 'Пауза агента' in last('editMessageText')['reply_markup'])
+        press('Статус сервиса');press('Улучшение сервиса')
+        check('panel changes service status',live['status']=='maintenance' and 'Статус сервиса: Улучшение' in last('editMessageText')['text'])
+        press('Дежурный');press('Sirojiddinov')
+        check('panel changes the shift',live['shift']=='Sirojiddinov Sirojiddin' and 'Дежурный: Sirojiddinov' in last('editMessageText')['text'])
+        panel=make_panel();tick()
+        check('panel continues after restart',panel.panel['message_id']==number and last('editMessageText')['message_id']==number)
+        live['api_error']={'editMessageText':TelegramRejected('editMessageText',400,None)};panel.next_panel=0;tick()
+        check('deleted panel is sent again',panel.panel['message_id']!=number)
+        number=panel.panel['message_id']
+        live['api_error']={'editMessageText':TelegramRejected('editMessageText',429,None)};panel.next_panel=0;tick()
+        check('busy Telegram does not duplicate the panel',panel.panel['message_id']==number)
+        live['api_error']=None
+        panel.note_rush(False,'нет интернета');panel.note_rush(True)
+        check('short Rush outage is not reported',not panel.outbox)
+        panel.note_rush(False,'нет интернета');panel.rush_down_at-=rush_shift_bot.RUSH_ALERT_SECONDS
+        panel.note_rush(False,'нет интернета');panel.note_rush(False,'нет интернета')
+        check('long Rush outage reported once',len(panel.outbox)==1 and 'нет интернета' in panel.outbox[0])
+        live['api_error']={'sendMessage':RuntimeError('нет связи')};tick()
+        check('alert waits while Telegram is offline',len(panel.outbox)==1)
+        live['api_error']=None;panel.note_rush(True);tick()
+        texts=[p['text'] for m,p in api_calls if m=='sendMessage']
+        check('alert and recovery delivered in order',not panel.outbox and '⚠️' in texts[-2] and 'восстановлена' in texts[-1])
+        panel.farewell('закрыто окно браузера')
+        check('panel and message say that the agent stopped','остановлен' in last('editMessageText')['text']
+              and 'reply_markup' not in last('editMessageText') and 'закрыто окно браузера' in last('sendMessage')['text'])
     check('general closure FAQ not urgent',not risk_flags('Как завершить поездку?','')['ongoing'])
     check('operator text not risk',not risk_flags('Когда запуск?','operator: Закройте поездку\ncustomer: Когда запуск?')['ongoing'])
     check('bepul not funds',not risk_flags('30 daqiqa bepul qanday olsa boladi?','')['money'])
@@ -1734,6 +1819,7 @@ def v1018_token():
 class TelegramRejected(RuntimeError):
     def __init__(self, method, code, retry_after):
         super().__init__(f'Telegram отклонил {method} (код {code}).')
+        self.code = code
         self.retry_after = max(60, retry_after) if type(retry_after) is int else 60
 
 
@@ -1856,17 +1942,60 @@ def v1018_test_message(name):
 
 
 
-def v1018_notice(uid,assignee,reason):
+def v1018_ticket_link(uid):
     if not RUN4_UUID_RE.fullmatch(uid):
         raise ValueError('Неверный UUID тикета')
     url=stage_target(uid)
     if urlparse(url).netloc!='admin.rush.uz':
         raise ValueError('Неверный домен Rush')
-    return ('🚨 <b>Rush AI — требуется оператор</b>\n\n'
-            '<b>Тикет:</b> <code>'+html.escape(uid[:8].upper())+'</code>\n'
-            '<b>Причина:</b> '+html.escape(reason,quote=False)+'\n'
-            '<b>Исполнитель:</b> '+html.escape(assignee,quote=False)+'\n\n'
-            '<a href="'+html.escape(url,quote=True)+'">Открыть тикет в Rush</a>')
+    return url
+
+
+# Topics that matter most to the operator, in Russian and Uzbek. Checked before the general list.
+HANDOFF_TITLES = (
+    ('Безопасность', re.compile(r'тормоз|tormoz|упал|паден|травм|авари|болит|поврежд|yiqil|jarohat|avariya|og.riyap', re.I)),
+    ('Завершение поездки', re.compile(r'(?:заверш|закры|законч)\w*\W+(?:\w+\W+){0,2}(?:поездк|аренд)|(?:поездк|аренд)\w*\W+(?:\w+\W+){0,2}(?:активн|не закры|не заверш)|yakunla|tugat|o.chirolma|o.chira ol', re.I)),
+    ('Самокат не едет', re.compile(r'не включа|переста\w* включа|не разблок|не едет|yonma|yurma|ishlama', re.I)),
+)
+
+
+def rush_handoff_title(question, reason):
+    """Short topic for the first line of the operator card."""
+    from rush_control_center import TOPICS, topic_of
+    if 'вложени' in reason.lower():
+        return 'Фото или вложение'
+    for title, pattern in HANDOFF_TITLES[:2]:
+        if pattern.search(reason) or pattern.search(question):
+            return title
+    topic = topic_of(reason)
+    if topic in ('other', 'safety'):
+        topic = topic_of(question)
+    if topic in ('other', 'safety') and HANDOFF_TITLES[2][1].search(reason + ' ' + question):
+        return HANDOFF_TITLES[2][0]
+    # Real safety cases matched above; here the general list only found a word like "helmet".
+    return 'Нужен оператор' if topic in ('other', 'safety') else next(label for key, label, _ in TOPICS if key == topic)
+
+
+def rush_quote(text):
+    """Telegram quote; a long one starts folded."""
+    tag = 'blockquote expandable' if len(text) > 300 else 'blockquote'
+    return f'<{tag}>' + html.escape(text, quote=False) + '</blockquote>'
+
+
+def v1018_notice(uid, reason, question='', answer='', priority='', assignee=''):
+    """Operator card. Question and answer come from the chat, so everything is escaped."""
+    v1018_ticket_link(uid)
+    lines = ['🔴 <b>' + html.escape(rush_handoff_title(question, reason), quote=False) + '</b>',
+             'Тикет <code>' + html.escape(uid[:8].upper()) + '</code>'
+             + (' · ' + html.escape(priority, quote=False) if priority else ''), '']
+    if question:
+        lines += ['💬 <b>Клиент</b>', rush_quote(question), '']
+    if answer:
+        lines += ['🤖 <b>Последний ответ агента</b>', rush_quote(answer), '']
+    lines += ['❗ <b>Что нужно</b>', html.escape(reason, quote=False)]
+    if assignee:
+        lines += ['', '👤 Исполнитель в Rush: ' + html.escape(assignee, quote=False)]
+    return '\n'.join(lines)
 
 
 def v1018_log(uid,fp,action,assignee='',*,ledger_record=False):
@@ -1888,16 +2017,72 @@ def v1018_log(uid,fp,action,assignee='',*,ledger_record=False):
 def v1018_test():
     assert v1018_operator_key('  Sirojiddinov   Sirojiddin ')=='sirojiddinov sirojiddin'
     uid='934424ac-e948-44a3-88b8-b5dad00bfc8a'
-    notice=v1018_notice(uid,'Sirojiddinov Sirojiddin','Техническая проблема')
-    assert 'https://admin.rush.uz/tickets/'+uid in notice
-    assert '934424AC' in notice
-    assert 'bot' not in notice
+    notice=v1018_notice(uid,'Клиент не может завершить поездку','Не могу <завершить> & жду','Подключаю специалиста','Срочный','Муслима')
+    assert v1018_ticket_link(uid)=='https://admin.rush.uz/tickets/'+uid
+    assert '934424AC' in notice and 'Срочный' in notice and 'Исполнитель в Rush: Муслима' in notice
+    assert '<b>Завершение поездки</b>' in notice and 'Не могу &lt;завершить&gt; &amp; жду' in notice
+    assert '<blockquote>Подключаю специалиста</blockquote>' in notice
+    bare=v1018_notice(uid,'Техническая проблема')
+    assert 'Клиент</b>' not in bare and 'ответ агента' not in bare and 'Исполнитель' not in bare
+    assert '<blockquote expandable>' in v1018_notice(uid,'Причина','а'*400)
+    assert rush_handoff_title('Посмотрите','Вложение клиента требует просмотра оператором')=='Фото или вложение'
+    for title,question,reason in (
+            ('Безопасность','Tormoz ishlamayapti','Tormoz ishlamayapti va mijoz hozir samokatni boshqaryapti.'),
+            ('Безопасность','Я упал с самоката','Падение с самоката: требуется срочная помощь оператора.'),
+            ('Завершение поездки','Не могу завершить поездку, деньги списываются','Клиент не может завершить активную поездку'),
+            ('Завершение поездки',"o'chira olmayapman",'Mijoz faol ijarani yakunlay olmayapti.'),
+            ('Самокат не едет','samokat yonmay qoldi','Нужна проверка специалистом: самокат перестал включаться.'),
+            ('Оплата и баланс','Два раза списали деньги за поездку','Нужно проверить повторное списание за поездку.'),
+            ('Нужен оператор','Шлем выдаёте?','Нужно уточнить, выдают ли шлем.')):
+        assert rush_handoff_title(question,reason)==title,(title,question)
+    assert rush_handoff_title('Нужен человек','Отправка не подтверждена. Проверьте переписку.')=='Нужен оператор'
+    turn=[('customer','','Привет'),('operator','','Здравствуйте!'),('customer','','Не едет'),('customer','','Алло')]
+    assert rush_last_answer(turn)=='Здравствуйте!' and rush_last_answer(turn[2:])==''
+    # Pending notices saved by earlier versions must still be delivered.
+    sent=[];saved=rush_live_notify
+    with closing(sqlite3.connect(':memory:')) as db:
+        db.execute("ATTACH DATABASE ':memory:' AS custody")
+        db.execute('CREATE TABLE custody.human_tickets(ticket TEXT PRIMARY KEY, row_key TEXT, notice TEXT, fingerprint TEXT)')
+        new={'recipient':'Nosir','reason':'Причина','question':'Вопрос','answer':'Ответ','priority':'Срочный','assignee':'Муслима'}
+        for number,text in enumerate(('handoff-v4:'+json.dumps(new),'handoff-v3:["Nosir","Причина","Вопрос"]',
+                                      'handoff-v2:["Причина","Вопрос"]','Причина')):
+            db.execute('INSERT INTO custody.human_tickets VALUES(?,?,?,?)',(str(number),'',text,''))
+        globals()['rush_live_notify']=lambda uid,fp,card:sent.append(card) or True
+        try:rush_flush_handoffs(db)
+        finally:globals()['rush_live_notify']=saved
+        assert db.execute("SELECT COUNT(*) FROM custody.human_tickets WHERE notice<>''").fetchone()[0]==0
+    assert sent[0]==new and [x['recipient'] for x in sent[1:]]==['Nosir',DEFAULT_HUMAN_OWNER,DEFAULT_HUMAN_OWNER]
+    assert [x.get('question') for x in sent[1:]]==['Вопрос','Вопрос',None] and all(x['reason']=='Причина' for x in sent)
     import tempfile
     with tempfile.TemporaryDirectory() as temp:
         file=Path(temp)/'map.json'
         v1018_save_map({'sirojiddinov sirojiddin':{
             'name':'Sirojiddinov Sirojiddin','chat_id':123456789,'chat_type':'private'}},file)
         assert v1018_load_map(file)['sirojiddinov sirojiddin']['chat_id']==123456789
+    # Operator marks: a real ledger in a temporary folder, Telegram is replaced.
+    calls=[];appdata=os.environ.get('LOCALAPPDATA');telegram=v1018_telegram;log=v1018_log
+    with tempfile.TemporaryDirectory() as temp:
+        os.environ['LOCALAPPDATA']=temp
+        globals()['v1018_telegram']=lambda method,params=None,**kw:calls.append((method,params)) or {'message_id':7}
+        globals()['v1018_log']=lambda *args,**kw:None
+        try:
+            who={'name':'Nosir','chat_id':5}
+            assert rush_send_notice_once(uid,'f',who,'текст','Тема','Вопрос <1>')=='sent'
+            assert rush_send_notice_once(uid,'f',who,'текст','Тема','Вопрос <1>')=='already_sent' and len(calls)==1
+            assert [len(r) for r in json.loads(calls[0][1]['reply_markup'])['inline_keyboard']]==[2,1]
+            assert rush_handoff_counts()=={'waiting':1,'taken':0,'done':0}
+            assert 'не найдена' in rush_handoff_mark(uid,'taken',6,7,'Чужой') and len(calls)==1
+            assert 'в работе' in rush_handoff_mark(uid,'taken',5,7,'Nosir')
+            text=calls[-1][1]['text']
+            assert 'В работе: Nosir' in text and 'Вопрос &lt;1&gt;' in text and 'Беру' not in calls[-1][1]['reply_markup']
+            assert 'решённый' in rush_handoff_mark(uid,'done',5,7,'Nosir') and 'Решено: Nosir' in calls[-1][1]['text']
+            rush_handoff_mark(uid,'taken',5,7,'Nosir')
+            assert 'Решено: Nosir' in calls[-1][1]['text'] and 'callback_data' not in calls[-1][1]['reply_markup']
+            assert rush_handoff_counts()=={'waiting':0,'taken':0,'done':1}
+        finally:
+            globals().update(v1018_telegram=telegram,v1018_log=log)
+            if appdata is None:os.environ.pop('LOCALAPPDATA')
+            else:os.environ['LOCALAPPDATA']=appdata
     print('Rush AI v10.18: Telegram-получатели, точная привязка, эскалация,')
     print('ссылка на тикет и защита от дублей: OK.')
     print('НЕТ API, Chrome, Telegram-отправки и изменений Rush.')
@@ -2023,16 +2208,84 @@ def rush_legacy_handoff(uid, name):
     return state
 
 
-def rush_send_notice_once(uid, fingerprint, recipient, notice):
-    """One handoff per Rush ticket and private chat across runs on this PC."""
+def rush_handoff_ledger():
     folder = Path(os.getenv('LOCALAPPDATA') or Path.home()) / 'RushAI'
+    folder.mkdir(parents=True, exist_ok=True)
+    ledger = sqlite3.connect(folder / 'telegram_handoffs.sqlite3', timeout=10)
+    try:
+        ledger.execute('CREATE TABLE IF NOT EXISTS handoffs (ticket TEXT, chat INTEGER, '
+                       'state TEXT NOT NULL, retry_at INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (ticket, chat))')
+        # Operator marks. mark is 'new', 'taken' or 'done'; marked_at is when it last changed.
+        ledger.execute('CREATE TABLE IF NOT EXISTS cards (ticket TEXT, chat INTEGER, title TEXT NOT NULL, '
+                       'question TEXT NOT NULL, mark TEXT NOT NULL, sent_at INTEGER NOT NULL, '
+                       'marked_at INTEGER, PRIMARY KEY (ticket, chat))')
+    except sqlite3.Error:
+        ledger.close()
+        raise
+    return closing(ledger)
+
+
+def rush_handoff_keyboard(uid, mark='new'):
+    """Buttons under the operator card. Marks stay in Telegram; Rush is not changed."""
+    marks = []
+    if mark == 'new':
+        marks.append({'text': '✋ Беру', 'callback_data': 'handoff:taken:' + uid.lower()})
+    if mark in ('new', 'taken'):
+        marks.append({'text': '✅ Решено', 'callback_data': 'handoff:done:' + uid.lower()})
+    link = [{'text': '↗ Открыть тикет в Rush', 'url': v1018_ticket_link(uid)}]
+    return json.dumps({'inline_keyboard': ([marks] if marks else []) + [link]}, ensure_ascii=False)
+
+
+def rush_handoff_mark(uid, action, chat_id, message_id, name):
+    """Save the operator's mark and redraw the card. Returns the short text shown after the press."""
+    from rush_shift_bot import clock
+    if action not in ('taken', 'done') or not RUN4_UUID_RE.fullmatch(uid):
+        return ''
+    key = (uid, chat_id)
+    try:
+        with rush_handoff_ledger() as ledger, ledger:
+            changed = ledger.execute(
+                "UPDATE cards SET mark=?, marked_at=? WHERE ticket=? AND chat=? AND mark IN ('new', ?)",
+                (action, int(time.time()), *key, 'taken' if action == 'done' else 'new')).rowcount
+            row = ledger.execute('SELECT title, question, mark, marked_at FROM cards WHERE ticket=? AND chat=?', key).fetchone()
+    except (OSError, sqlite3.Error) as exc:
+        print(uid[:8], '| Telegram: отметка не сохранена.', type(exc).__name__)
+        return 'Не удалось сохранить отметку. Попробуйте ещё раз.'
+    if not row:
+        return 'Эта карточка не найдена на компьютере агента.'
+    title, question, mark, marked_at = row
+    head = f'🟡 <b>В работе: {{}}, с {clock(marked_at)}</b>' if mark == 'taken' else f'🟢 <b>Решено: {{}}, {clock(marked_at)}</b>'
+    lines = [head.format(html.escape(name, quote=False)),
+             html.escape(title, quote=False) + ' · <code>' + uid[:8].upper() + '</code>']
+    if question:
+        lines.append(rush_quote(question))
+    if changed:
+        print(uid[:8], '| Telegram:', name, '| взял в работу' if mark == 'taken' else '| решено')
+    try:
+        v1018_telegram('editMessageText', {'chat_id': chat_id, 'message_id': message_id, 'text': '\n'.join(lines),
+                                           'parse_mode': 'HTML', 'disable_web_page_preview': 'true',
+                                           'reply_markup': rush_handoff_keyboard(uid, mark)})
+    except TelegramRejected as exc:
+        if exc.code != 400:  # 400: the card already looks like this or was deleted.
+            raise
+    return 'Тикет у вас в работе.' if mark == 'taken' else 'Тикет отмечен как решённый.'
+
+
+def rush_handoff_counts(now=None):
+    """Today's operator cards by mark, Tashkent time."""
+    today = (now or datetime.now(RUN4_TZ)).replace(hour=0, minute=0, second=0, microsecond=0)
+    with rush_handoff_ledger() as ledger:
+        marks = dict(ledger.execute('SELECT mark, COUNT(*) FROM cards WHERE sent_at>=? GROUP BY mark',
+                                    (int(today.timestamp()),)))
+    return {'waiting': marks.get('new', 0), 'taken': marks.get('taken', 0), 'done': marks.get('done', 0)}
+
+
+def rush_send_notice_once(uid, fingerprint, recipient, notice, title='', question=''):
+    """One handoff per Rush ticket and private chat across runs on this PC."""
     key = (uid.lower(), recipient['chat_id'])
     name = recipient['name']
     try:
-        folder.mkdir(parents=True, exist_ok=True)
-        with closing(sqlite3.connect(folder / 'telegram_handoffs.sqlite3', timeout=10)) as ledger:
-            ledger.execute('CREATE TABLE IF NOT EXISTS handoffs (ticket TEXT, chat INTEGER, '
-                           'state TEXT NOT NULL, retry_at INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (ticket, chat))')
+        with rush_handoff_ledger() as ledger:
             with ledger:
                 claim = ledger.execute(
                     "INSERT INTO handoffs (ticket, chat, state) VALUES (?, ?, 'pending') "
@@ -2052,6 +2305,7 @@ def rush_send_notice_once(uid, fingerprint, recipient, notice):
                 sent = v1018_telegram('sendMessage', {
                     'chat_id': recipient['chat_id'], 'text': notice,
                     'parse_mode': 'HTML', 'disable_web_page_preview': 'true',
+                    'reply_markup': rush_handoff_keyboard(uid),
                 })
             except TelegramRejected as exc:
                 with ledger:
@@ -2068,6 +2322,8 @@ def rush_send_notice_once(uid, fingerprint, recipient, notice):
                 return 'pending'
             with ledger:
                 ledger.execute("UPDATE handoffs SET state='sent' WHERE ticket=? AND chat=?", key)
+                ledger.execute("INSERT OR REPLACE INTO cards VALUES (?, ?, ?, ?, 'new', ?, NULL)",
+                               (*key, title, question, int(time.time())))
             v1018_log(uid, fingerprint, 'notify_confirmed', name, ledger_record=True)
             print(uid[:8], '| Telegram: уведомление отправлено.')
             return 'sent'
@@ -2076,8 +2332,9 @@ def rush_send_notice_once(uid, fingerprint, recipient, notice):
         return 'pending'
 
 
-def rush_live_notify(uid, fingerprint, assignee, reason, question=""):
+def rush_live_notify(uid, fingerprint, card):
     mapping = v1018_load_map()
+    assignee = card['recipient']
     if assignee:
         recipient = mapping.get(v1018_operator_key(assignee))
     else:
@@ -2093,13 +2350,10 @@ def rush_live_notify(uid, fingerprint, assignee, reason, question=""):
     except RuntimeError as exc:
         print(uid[:8], '| Telegram:', str(exc))
         return
-    name = recipient['name']
-    notice = v1018_notice(uid, name, reason)
-    notice = notice.replace('<b>Исполнитель:</b>', '<b>Получатель:</b>', 1)
-    if question:
-        marker = '<b>Причина:</b>'
-        notice = notice.replace(marker, '<b>Вопрос клиента:</b> ' + html.escape(question, quote=False) + '\n' + marker, 1)
-    return rush_send_notice_once(uid, fingerprint, recipient, notice) in ('sent', 'already_sent')
+    notice = v1018_notice(uid, **{key: value for key, value in card.items() if key != 'recipient'})
+    question = card.get('question', '')
+    title = rush_handoff_title(question, card['reason'])
+    return rush_send_notice_once(uid, fingerprint, recipient, notice, title, question) in ('sent', 'already_sent')
 
 
 
@@ -2768,13 +3022,14 @@ def rush_set_shift(owner):
 def rush_flush_handoffs(db):
     for uid, fp, reason in db.execute(
             "SELECT ticket,fingerprint,notice FROM custody.human_tickets WHERE notice<>''").fetchall():
-        question = ''
-        owner = DEFAULT_HUMAN_OWNER
-        if reason.startswith('handoff-v3:'):
-            owner, reason, question = json.loads(reason[len('handoff-v3:'):])
+        card = {'recipient': DEFAULT_HUMAN_OWNER, 'reason': reason}
+        if reason.startswith('handoff-v4:'):
+            card = json.loads(reason[len('handoff-v4:'):])
+        elif reason.startswith('handoff-v3:'):
+            card = dict(zip(('recipient', 'reason', 'question'), json.loads(reason[len('handoff-v3:'):])))
         elif reason.startswith('handoff-v2:'):
-            reason, question = json.loads(reason[len('handoff-v2:'):])
-        if rush_live_notify(uid, fp, owner, reason, question):
+            card.update(zip(('reason', 'question'), json.loads(reason[len('handoff-v2:'):])))
+        if rush_live_notify(uid, fp, card):
             with db:
                 db.execute("UPDATE custody.human_tickets SET notice='' WHERE ticket=?", (uid,))
 
@@ -2842,18 +3097,26 @@ def rush_set_header_value(page, url, label, target, allowed):
     return False
 
 
-def rush_handoff(page, url, db, row_key, fingerprint, reason, question):
+def rush_last_answer(snapshot):
+    """The agent's latest message before the customer's current turn, or ''."""
+    return next((text for role, _, text in reversed(snapshot) if role == 'operator'), '')
+
+
+def rush_handoff(page, url, db, row_key, fingerprint, reason, question, answer=''):
     uid = url.rsplit('/', 1)[-1]
     question = scrub_payload(question).strip()[:1500]
+    answer = scrub_payload(answer).strip()[:600]
     reason = reason[:600]
     recipient = rush_shift_owner()
     assignee = "Муслима" if v1018_operator_key(recipient) == "nosir" else recipient
-    def payload(summary):
-        return 'handoff-v3:' + json.dumps([recipient, summary, question], ensure_ascii=False)
-    if not rush_lock_ticket(db, uid, row_key, payload(reason + '. Проверьте приоритет и исполнителя в Rush.'), fingerprint):
+    card = {'recipient': recipient, 'reason': reason, 'question': question, 'answer': answer,
+            'priority': 'приоритет проверьте вручную', 'assignee': 'проверьте вручную'}
+    def payload():
+        return 'handoff-v4:' + json.dumps(card, ensure_ascii=False)
+    if not rush_lock_ticket(db, uid, row_key, payload(), fingerprint):
         return 'human'
     outcomes = []
-    for label, target in (('Приоритет', 'Срочный'), ('Исполнитель', assignee)):
+    for key, label, target in (('priority', 'Приоритет', 'Срочный'), ('assignee', 'Исполнитель', assignee)):
         try:
             confirmed = rush_set_header_value(page, url, label, target, ('', AI_OWNER))
         except Exception:
@@ -2863,10 +3126,12 @@ def rush_handoff(page, url, db, row_key, fingerprint, reason, question):
                     page.keyboard.press('Escape')
                 except Exception:
                     pass
+        if confirmed:
+            card[key] = target
         outcomes.append(f'{label}: {target}' if confirmed else f'{label}: проверьте вручную')
     notice = reason + '. ' + '. '.join(outcomes)
     with db:
-        db.execute('UPDATE custody.human_tickets SET notice=? WHERE ticket=?', (payload(notice), uid))
+        db.execute('UPDATE custody.human_tickets SET notice=? WHERE ticket=?', (payload(), uid))
     print(uid[:8], '| передан оператору |', notice)
     rush_flush_handoffs(db)
     return 'human'
@@ -3197,7 +3462,8 @@ def rush_live_process(page, client, url, by_number, db, previews, *, row_key, ai
         states = dict(db.execute('SELECT fingerprint, outcome FROM live_turns WHERE ticket_id=?', (uid,)))
         # A handoff in an older local database covers every turn of the ticket.
         if any(v in ('operator_needed', 'operator_notified', 'unknown') for v in states.values()):
-            return rush_handoff(page, url, db, row_key, fingerprint, 'Ранее тикет был оставлен на проверку оператору', full_question)
+            return rush_handoff(page, url, db, row_key, fingerprint, 'Ранее тикет был оставлен на проверку оператору', full_question,
+                                rush_last_answer(snapshot))
         if any(state == 'prepared' and previous != fingerprint for previous, state in states.items()):
             with db:
                 db.execute("UPDATE live_turns SET outcome='superseded' WHERE ticket_id=? AND outcome='prepared' AND fingerprint<>?",
@@ -3267,7 +3533,7 @@ def rush_live_process(page, client, url, by_number, db, previews, *, row_key, ai
         return
     if reason or result.get('human_review_required'):
         reason = scrub_payload(reason or 'Шаблон требует проверки')
-        return rush_handoff(page, url, db, row_key, fingerprint, reason, full_question)
+        return rush_handoff(page, url, db, row_key, fingerprint, reason, full_question, rush_last_answer(snapshot))
 
     assignee, why = rush_live_prepare_assignee(page, url, assignee, snapshot)
     if assignee is None:
@@ -3298,15 +3564,17 @@ def rush_live_process(page, client, url, by_number, db, previews, *, row_key, ai
         example_id = result.get('example_id')
         v1017_log(url, 'send_confirmed', fingerprint, result.get('number'), example_id=example_id)
         if result.get('after_send_handoff'):
-            return rush_handoff(page, url, db, row_key, fingerprint, result['after_send_handoff'], full_question)
+            return rush_handoff(page, url, db, row_key, fingerprint, result['after_send_handoff'], full_question, draft)
         if example_id is not None:
             print(uid[:8], f'| отправлено | использован утверждённый ответ оператора #{example_id}.')
     elif result.get('after_send_handoff'):
         return rush_handoff(page, url, db, row_key, fingerprint,
-                            result['after_send_handoff'] + '. Отправка инструкции не подтверждена', full_question)
+                            result['after_send_handoff'] + '. Отправка инструкции не подтверждена', full_question,
+                            rush_last_answer(snapshot))
     elif state == 'unknown':
         print(uid[:8], '| Отправка не подтверждена. Нужна проверка оператором.')
-        return rush_handoff(page, url, db, row_key, fingerprint, 'Отправка не подтверждена. Проверьте переписку.', full_question)
+        return rush_handoff(page, url, db, row_key, fingerprint, 'Отправка не подтверждена. Проверьте переписку.', full_question,
+                            rush_last_answer(snapshot))
 
 
 
@@ -3563,6 +3831,43 @@ def rush_live_connections(client):
         raise SystemExit('Проверка Telegram: ' + str(exc)) from None
 
 
+def rush_bot_check_openai(client):
+    """Free reachability check for the Telegram summary, plus the latest real request."""
+    from rush_shift_bot import clock
+    try:
+        client.with_options(timeout=8, max_retries=0).models.retrieve(MODEL)
+    except Exception as exc:
+        code = getattr(exc, 'status_code', None)
+        return False, 'ключ недействителен (401)' if code == 401 else 'не отвечает: ' + (
+            f'HTTP {code}' if code else type(exc).__name__)
+    if OPENAI_LAST['ok'] is False:
+        return False, f"сервер доступен, но запрос в {clock(OPENAI_LAST['at'])} не прошёл: {OPENAI_LAST['error']}"
+    if OPENAI_LAST['ok']:
+        return True, 'есть связь, последний ответ модели в ' + clock(OPENAI_LAST['at'])
+    return True, 'есть связь'
+
+
+def rush_bot_stats():
+    """Numbers for today from the same code as the control center. None when unreadable."""
+    try:
+        from rush_control_center import collect_stats
+        stats = collect_stats()
+        return {'tickets': stats['tickets']['today'], 'sent': stats['turns']['outcomes_today'].get('sent', 0),
+                'handoff': stats['handoffs']['today'], 'calls': stats['usage']['calls_today'],
+                'cards': rush_handoff_counts()}
+    except Exception:
+        return None  # The panel says that the numbers are unavailable.
+
+
+def rush_link_problem(auth):
+    """Why the Rush list is unavailable, in words for the operator."""
+    if auth.get('network_unavailable'):
+        return 'нет интернета или не найден адрес admin.rush.uz'
+    if auth.get('waiting'):
+        return 'нужен вход в Rush в окне Chrome'
+    return 'список тикетов не загрузился'
+
+
 def rush_disable_browser_password_prompt(profile):
     preferences = profile / 'Default' / 'Preferences'
     try:
@@ -3634,17 +3939,23 @@ def rush_live_main(client, credentials, *, ai_preview=False, ai_live=False):
         rush_live_memory(db)
         rush_disable_browser_password_prompt(PROFILE)
         context = rush_open_browser(playwright, viewport={'width': 1365, 'height': 850})
+        commands = None
+        stop_reason = ''
         try:
-            commands = None
             if ai_live:
                 from rush_shift_bot import ShiftBot
                 commands = ShiftBot(v1018_telegram, v1018_load_map, v1018_save_map,
                                     rush_set_shift, rush_shift_owner, v1018_operator_key, DEFAULT_HUMAN_OWNER,
                                     status_labels=SERVICE_STATES, get_status=load_service_status,
-                                    set_status=lambda state: save_service_status(state, via='telegram'))
+                                    set_status=lambda state: save_service_status(state, via='telegram'),
+                                    check_openai=lambda: rush_bot_check_openai(client), get_stats=rush_bot_stats,
+                                    panel_file=lockdir / 'telegram_panel.json', on_handoff=rush_handoff_mark)
             page = context.pages[0] if context.pages else context.new_page()
             auth = {'waiting': False}
             while not rush_live_reload_list(page, credentials, auth, quiet=False):
+                if commands:
+                    commands.note_rush(False, rush_link_problem(auth))
+                    commands.poll()
                 page.wait_for_timeout(10000)
             while datetime.now(RUN4_TZ).replace(tzinfo=None) < cutoff:
                 page.wait_for_timeout(500)
@@ -3653,7 +3964,21 @@ def rush_live_main(client, credentials, *, ai_preview=False, ai_live=False):
             last_summary = None
             while True:
                 if commands:
+                    commands.note_rush(list_ready, rush_link_problem(auth))
                     commands.poll()
+                    if commands.paused:
+                        # Keep the buttons, pending notices and the connection check alive.
+                        next_check = 0
+                        while commands.paused:
+                            rush_flush_handoffs(db)
+                            if time.monotonic() >= next_check:
+                                list_ready = rush_live_reload_list(page, credentials, auth)
+                                commands.note_rush(list_ready, rush_link_problem(auth))
+                                next_check = time.monotonic() + 30
+                            page.wait_for_timeout(1000)
+                            commands.poll()
+                        list_ready = rush_live_reload_list(page, credentials, auth)
+                        continue
                 if not list_ready:
                     page.wait_for_timeout(10000)
                     list_ready = rush_live_reload_list(page, credentials, auth)
@@ -3680,7 +4005,9 @@ def rush_live_main(client, credentials, *, ai_preview=False, ai_live=False):
                 eligible = eligible + [r for r in owned if not r.get('ticket_link') and rush_row_key(r) not in known_keys]
                 fresh_ids = set()
                 for candidate, occurrence in rush_live_row_occurrences(eligible):
-                    if not list_ready or len(fresh_ids) >= 3:
+                    if commands:
+                        commands.poll()
+                    if not list_ready or len(fresh_ids) >= 3 or (commands and commands.paused):
                         break
                     matches = [row for row in run4_rows(page)
                                if run4_row_identity(row) == run4_row_identity(candidate)]
@@ -3728,7 +4055,9 @@ def rush_live_main(client, credentials, *, ai_preview=False, ai_live=False):
                 # Revisit tracked conversations, including active tickets recovered on startup.
                 checked = 0
                 for uid, (url, key) in sorted(tracked.items(), key=lambda item: last_visit.get(item[0], 0)):
-                    if checked >= 4:
+                    if commands:
+                        commands.poll()
+                    if checked >= 4 or (commands and commands.paused):
                         break
                     if uid in fresh_ids:
                         continue
@@ -3785,9 +4114,13 @@ def rush_live_main(client, credentials, *, ai_preview=False, ai_live=False):
             print('Rush AI Live остановлен.')
         except Exception as exc:
             if type(exc).__name__ != 'TargetClosedError' and 'Connection closed' not in str(exc):
+                stop_reason = 'ошибка ' + type(exc).__name__
                 raise
+            stop_reason = 'закрыто окно браузера'
             print('Rush AI Live остановлен: окно браузера закрыто.')
         finally:
+            if commands:
+                commands.farewell(stop_reason)
             try:
                 context.close()
             except Exception:
