@@ -42,3 +42,5 @@
 !/rush_control_center.py
 !/rush_control_center.html
 !/Open Control Center.cmd
+!/rush_heartbeat.py
+!/Setup Watchdog.cmd
