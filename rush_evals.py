@@ -40,7 +40,7 @@ def main():
         key = None
     key = key or os.getenv("OPENAI_API_KEY", "").strip()
     if not key:
-        raise SystemExit("Сохраните ключ OpenAI с помощью Save Rush Keys.cmd.")
+        raise SystemExit("Сохраните ключ OpenAI с помощью кнопки «Ключи и пароль» в Rush AI.cmd.")
     os.environ["OPENAI_API_KEY"] = key
 
     from rush_eval_checks import evaluate, load_cases

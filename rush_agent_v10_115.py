@@ -67,7 +67,7 @@ def status_cli(args):
     if len(args)==0:
         print('Статус Rush:',service_status_label())
         print('Файл:',SERVICE_FILE)
-        print('Статус действует, пока его не сменят: Choose Rush Status.cmd или /status в Telegram.')
+        print('Статус действует, пока его не сменят: кнопка «Статус сервиса» в Rush AI.cmd или /status в Telegram.')
         return
     if len(args)!=1 or args[0] not in SERVICE_STATES:
         sys.exit('Использование: rush_agent_v10_115.py status ['+'|'.join(SERVICE_STATES)+']')
@@ -2131,6 +2131,13 @@ def v1018_test():
         assert setup.not_started(people)==[]
     finally:
         for key,value in originals.items():setattr(setup,key,value)
+    # The Rush AI window: every button is shown once and starts files that exist.
+    import rush_menu
+    shown=['live']+[name for _,names in rush_menu.GROUPS for name in names]
+    assert sorted(shown)==sorted(rush_menu.ACTIONS)
+    for _,_,commands in rush_menu.ACTIONS.values():
+        for command in commands:
+            assert command[0] in ('-c','-m') or (ROOT/command[0]).is_file(),command
     print('Rush AI v10.18: Telegram-получатели, точная привязка, эскалация,')
     print('ссылка на тикет и защита от дублей: OK.')
     print('НЕТ API, Chrome, Telegram-отправки и изменений Rush.')
@@ -3785,7 +3792,7 @@ def rush_live_connections(client):
     except Exception as exc:
         if getattr(exc, 'status_code', None) == 401:
             raise SystemExit('OpenAI вернул 401: ключ API недействителен. '
-                             'Запустите Replace OpenAI Key.cmd и введите новый ключ.') from None
+                             'Нажмите кнопку «Заменить ключ OpenAI» в Rush AI.cmd и введите новый ключ.') from None
         print(f'Проверка подключения OpenAI для {MODEL} не прошла.')
         raise SystemExit(diagnostic(exc)) from None
     rush_restore_operators()
@@ -3907,7 +3914,7 @@ def rush_live_main(client, credentials, *, ai_preview=False, ai_live=False):
     if ai_live or ai_preview:
         print('Диалог ведёт GPT-6 Luna. Рассуждение и проверка ответа включены.')
         status = rush_confirmed_service_answer()
-        print('Статус сервиса:', status[1] if status else 'нет актуального подтверждения. Выберите статус в Choose Rush Status.cmd.')
+        print('Статус сервиса:', status[1] if status else 'нет актуального подтверждения. Выберите статус кнопкой «Статус сервиса» в Rush AI.cmd.')
         engine = 'RapidFuzz' if rapidfuzz is not None else 'встроенный поиск Python'
         print(f'Поиск проверенных примеров: {engine}.')
     if not ai_preview:
@@ -3943,7 +3950,7 @@ def rush_live_main(client, credentials, *, ai_preview=False, ai_live=False):
                     heartbeat.start()
                     print('Сторож включён: если агент замолчит, бот сообщит администратору.')
                 else:
-                    print('Сторож не настроен: о выключенном компьютере бот не сообщит. Откройте Setup Watchdog.cmd.')
+                    print('Сторож не настроен: о выключенном компьютере бот не сообщит. Нажмите кнопку «Сторож» в Rush AI.cmd.')
             page = context.pages[0] if context.pages else context.new_page()
             auth = {'waiting': False}
             while not rush_live_reload_list(page, credentials, auth, quiet=False):

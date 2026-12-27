@@ -9,7 +9,7 @@ The signal body is the Telegram chat ID of the operator on duty (empty when the 
 on duty). A second Healthchecks.io integration puts it into its request as $BODY, so the
 operator is told only during their own shift.
 
-    python rush_heartbeat.py    open the setup window (Setup Watchdog.cmd)
+    python rush_heartbeat.py    open the setup window ("Сторож" in Rush AI.cmd)
 """
 import json
 import re
@@ -109,7 +109,7 @@ def main():
     token = v1018_token()
     admin = v1018_load_map().get(v1018_operator_key(CONFIG["default_operator"]))
     if not admin:
-        raise SystemExit("Администратор не привязан к боту. Сначала запустите Setup Telegram.cmd и LIVE.")
+        raise SystemExit("Администратор не привязан к боту. Сначала нажмите кнопку «Telegram-бот» в Rush AI.cmd и LIVE.")
     root = tk.Tk()
     root.title("Rush AI — сторож")
     message = tk.StringVar(value="Адрес сигнала уже сохранён." if signal_url()
