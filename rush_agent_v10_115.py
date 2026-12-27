@@ -1454,12 +1454,12 @@ def selftest():
                             lambda n:None,lambda:'Nosir',v1018_operator_key,'Sirojiddinov Sirojiddin',
                             status_labels=SERVICE_STATES,get_status=lambda:'working',set_status=lambda v:None)
     greet.poll();greet.next_poll=0;greet.poll()
-    hello=[p for m,p in calls if m=='sendMessage']
+    hello=[p for m,p in calls if m=='sendMessage' and p['chat_id']==111]
     check('bot greets admin with buttons once per start',len(hello)==1 and hello[0]['chat_id']==111
           and 'Статус сервиса' in hello[0]['reply_markup'])
     import rush_shift_bot
     with tempfile.TemporaryDirectory() as tmp:
-        api_calls=[];updates=[];live={'status':'working','shift':'Nosir','api_error':None}
+        api_calls=[];updates=[];live={'status':'working','shift':'Sirojiddinov Sirojiddin','api_error':None}
         def panel_api(method,params=None,timeout=None):
             if live['api_error'] and method in live['api_error']:raise live['api_error'][method]
             api_calls.append((method,params))
@@ -1502,8 +1502,32 @@ def selftest():
         check('panel resume button',not panel.paused and 'Пауза агента' in last('editMessageText')['reply_markup'])
         press('Статус сервиса');press('Улучшение сервиса')
         check('panel changes service status',live['status']=='maintenance' and 'Статус сервиса: Улучшение' in last('editMessageText')['text'])
-        press('Дежурный');press('Sirojiddinov')
-        check('panel changes the shift',live['shift']=='Sirojiddinov Sirojiddin' and 'Дежурный: Sirojiddinov' in last('editMessageText')['text'])
+        def duty_texts():
+            return [p['text'] for m,p in api_calls if m=='sendMessage' and p['chat_id']==222]
+        press('Пауза');press('Продолжить')
+        check('operator off duty hears nothing',not duty_texts() and panel.duty_chat() is None)
+        press('Дежурный');press('Nosir')
+        check('panel changes the shift',live['shift']=='Nosir' and 'Дежурный: Nosir' in last('editMessageText')['text'])
+        check('operator is told when the shift starts',len(duty_texts())==1 and 'Началась ваша смена' in duty_texts()[0]
+              and panel.duty_chat()==222)
+        press('Пауза');press('Продолжить')
+        check('operator on duty hears about a pause',len(duty_texts())==3 and 'на паузе' in duty_texts()[1])
+        panel.announce('⚠️ Нет связи');tick()
+        check('operator on duty hears about the connection',duty_texts()[-1]=='⚠️ Нет связи')
+        panel.farewell()
+        check('operator on duty hears about the stop','остановлен' in duty_texts()[-1])
+        def admin_texts():
+            return [p['text'] for m,p in api_calls if m=='sendMessage' and p['chat_id']==111]
+        check('admin still hears everything during another shift','⚠️ Нет связи' in admin_texts()
+              and 'остановлен' in admin_texts()[-1])
+        count=len(admin_texts());restarted=make_panel();restarted.poll()
+        check('admin hears about the start during another shift',any('запущен' in x for x in admin_texts()[count:]))
+        check('operator on duty hears about the start','запущен' in duty_texts()[-1])
+        restarted.tell_duty('x');blocked=RuntimeError('blocked');blocked.code=403
+        restarted.api=lambda *args,**kw:(_ for _ in ()).throw(blocked)
+        restarted.deliver_duty()
+        check('operator who did not press Start does not block the bot',not restarted.duty_outbox)
+        live['shift']='Sirojiddinov Sirojiddin'
         panel=make_panel();tick()
         check('panel continues after restart',panel.panel['message_id']==number and last('editMessageText')['message_id']==number)
         live['api_error']={'editMessageText':TelegramRejected('editMessageText',400,None)};panel.next_panel=0;tick()
@@ -2054,11 +2078,11 @@ def v1018_test():
     import rush_heartbeat as watchdog
     from urllib.parse import parse_qs
     signals=[];moved=[time.monotonic()];broken=[False]
-    def fake_signal(url):
+    def fake_signal(url,duty):
         if broken[0]:raise URLError('offline')
-        signals.append(url)
-    beat=watchdog.Heartbeat('u',lambda:moved[0],send=fake_signal)
-    assert beat.beat() and signals==['u']
+        signals.append((url,duty))
+    beat=watchdog.Heartbeat('u',lambda:moved[0],lambda:222,send=fake_signal)
+    assert beat.beat() and signals==[('u',222)]
     moved[0]-=watchdog.STUCK_SECONDS+1
     assert not beat.beat() and len(signals)==1
     moved[0]=time.monotonic();broken[0]=True
@@ -2076,6 +2100,10 @@ def v1018_test():
         # Healthchecks.io accepts at most 1000 characters and replaces $NAME-like parts.
         assert len(address)<=1000 and '$' not in address and address.isascii()
         assert parse_qs(urlparse(address).query)=={'chat_id':['9999999999999999'],'text':[text]}
+        # Healthchecks.io puts the chat ID in place of $BODY; the filled form accepts 1000 characters.
+        body=watchdog.duty_body(text)
+        assert len(body)<=1000 and body.count('$')==1
+        assert json.loads(body.replace('$BODY','222'))=={'chat_id':'222','text':text}
     # Moving to another bot: Telegram and Windows Credential Manager are replaced.
     import rush_telegram_setup as setup
     old,new='11111:'+'a'*30,'22222:'+'b'*30
@@ -3911,7 +3939,7 @@ def rush_live_main(client, credentials, *, ai_preview=False, ai_live=False):
                                     panel_file=lockdir / f"telegram_panel_{v1018_token().split(':')[0]}.json")
                 from rush_heartbeat import Heartbeat, signal_url
                 if signal_url():
-                    heartbeat = Heartbeat(signal_url(), lambda: commands.last_poll)
+                    heartbeat = Heartbeat(signal_url(), lambda: commands.last_poll, commands.duty_chat)
                     heartbeat.start()
                     print('Сторож включён: если агент замолчит, бот сообщит администратору.')
                 else:

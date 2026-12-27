@@ -58,6 +58,10 @@ class ShiftBot:
         self.rush_reason = ""
         self.rush_alerted = False
         self.outbox = []
+        # The operator on duty also hears whether the bot works: (chat_id, text).
+        self.duty_outbox = []
+        self.duty_told = None
+        self.duty_seen = False
         # The live panel is one pinned message that the bot keeps editing. Its ID is
         # stored in panel_file so that a restart continues the same message.
         self.panel_file = panel_file
@@ -193,34 +197,71 @@ class ShiftBot:
         self.send(cid, "Статус сервиса: " + labels[state] + ". Действует, пока его не сменят.",
                   self.main_keyboard())
 
+    def duty_chat(self):
+        """Chat of the operator on duty, or None when it is the admin or is not linked."""
+        operators = self.load()
+        chat_id = operators.get(self.key(self.current()), {}).get("chat_id")
+        return None if chat_id == operators.get(self.admin, {}).get("chat_id") else chat_id
+
+    def tell_duty(self, text):
+        chat_id = self.duty_chat()
+        if chat_id:
+            self.duty_outbox.append((chat_id, text))
+
+    def announce(self, text):
+        self.outbox.append(text)
+        self.tell_duty(text)
+
+    def welcome_duty(self):
+        """Tell an operator whose shift is on that the bot works, once per start and per shift."""
+        chat_id = self.duty_chat()
+        if chat_id and chat_id != self.duty_told:
+            text = ("👤 Началась ваша смена. Агент: " + self.agent_state() if self.duty_seen
+                    else "🟢 Rush AI запущен. Сейчас ваша смена.")
+            self.duty_outbox.append((chat_id, text))
+        self.duty_told, self.duty_seen = chat_id, True
+
+    def deliver_duty(self):
+        while self.duty_outbox:
+            chat_id, text = self.duty_outbox[0]
+            try:
+                self.send(chat_id, text)
+            except RuntimeError as exc:
+                if getattr(exc, "code", None) not in (400, 403):
+                    raise
+                print("Telegram: дежурный не нажал Start у бота, сообщение ему не доставлено.")
+            self.duty_outbox.pop(0)
+
     def note_rush(self, ok, reason=""):
         """Remember whether the Rush ticket list loads; queue an alert when it stays down."""
         now = time.time()
         if ok:
             if self.rush_alerted:
                 minutes = max(1, round((now - self.rush_down_at) / 60))
-                self.outbox.append(f"✅ Связь с Rush восстановлена. Её не было около {minutes} мин.")
+                self.announce(f"✅ Связь с Rush восстановлена. Её не было около {minutes} мин.")
             self.rush_ok_at, self.rush_down_at, self.rush_alerted = now, None, False
         else:
             self.rush_reason = reason or "список тикетов не загрузился"
             if self.rush_down_at is None:
                 self.rush_down_at = now
             if not self.rush_alerted and now - self.rush_down_at >= RUSH_ALERT_SECONDS:
-                self.outbox.append(f"⚠️ Нет связи с Rush с {clock(self.rush_down_at)}: {self.rush_reason}."
-                                   " Агент не видит тикеты и повторяет подключение сам.")
+                self.announce(f"⚠️ Нет связи с Rush с {clock(self.rush_down_at)}: {self.rush_reason}."
+                              " Агент не видит тикеты и повторяет подключение сам.")
                 self.rush_alerted = True
         self.rush_ok = ok
 
+    def agent_state(self):
+        if self.paused:
+            return "⏸ на паузе с " + clock(self.paused_at)
+        if self.rush_ok is False:
+            return "⚠️ запущен, но не видит тикеты"
+        if self.rush_ok is None:
+            return "⏳ запускается"
+        return "✅ работает"
+
     def report(self):
         """One message: is the agent working, are its services reachable, what it did today."""
-        if self.paused:
-            agent = "⏸ на паузе с " + clock(self.paused_at)
-        elif self.rush_ok is False:
-            agent = "⚠️ запущен, но не видит тикеты"
-        elif self.rush_ok is None:
-            agent = "⏳ запускается"
-        else:
-            agent = "✅ работает"
+        agent = self.agent_state()
         if self.rush_ok:
             rush = "✅ есть связь, список загружен в " + clock(self.rush_ok_at)
         elif self.rush_ok is None:
@@ -331,11 +372,13 @@ class ShiftBot:
             if not self.paused:
                 self.paused_at = time.time()
                 print("Telegram: агент поставлен на паузу.")
+                self.tell_duty("⏸ Агент на паузе: не берёт тикеты и не отвечает клиентам.")
             note = "Пауза: агент не берёт тикеты и не отвечает клиентам."
         elif action == "resume":
             if self.paused:
                 self.paused_at = None
                 print("Telegram: агент снят с паузы.")
+                self.tell_duty("▶️ Агент снова работает.")
             note = "Агент снова работает и проверит тикеты, пришедшие за время паузы."
         elif action.startswith("status=") and action[7:] in self.status_labels:
             try:
@@ -369,6 +412,13 @@ class ShiftBot:
                          timeout=5)
         except (RuntimeError, OSError):
             print("Telegram: не удалось сообщить администратору об остановке.")
+        try:
+            duty = self.duty_chat()
+            if duty:
+                self.api("sendMessage", {"chat_id": duty, "text": "🛑 Rush AI остановлен"
+                         + (f" ({reason})" if reason else "") + ". ИИ не отвечает клиентам."}, timeout=5)
+        except (RuntimeError, OSError):
+            print("Telegram: не удалось сообщить дежурному об остановке.")
 
     def poll(self):
         self.last_poll = time.monotonic()
@@ -402,6 +452,8 @@ class ShiftBot:
                 elif msg.get("date", 0) >= self.started:
                     self.handle(msg)
                 self.offset = update["update_id"] + 1
+            self.welcome_duty()
+            self.deliver_duty()
             if self.panel_file and admin_id and time.monotonic() >= self.next_panel:
                 self.update_panel(admin_id)
             self.next_poll = time.monotonic() + 3
