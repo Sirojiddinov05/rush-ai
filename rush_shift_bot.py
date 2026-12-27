@@ -47,6 +47,8 @@ class ShiftBot:
         self.menu_admin = None
         self.greeted = None
         self.next_poll = 0
+        # The agent calls poll() on every step, so this shows that its main loop is moving.
+        self.last_poll = time.monotonic()
         # check_openai() -> (ok, text); get_stats() -> numbers for today or None.
         self.check_openai, self.get_stats = check_openai, get_stats
         self.paused_at = None
@@ -369,6 +371,7 @@ class ShiftBot:
             print("Telegram: не удалось сообщить администратору об остановке.")
 
     def poll(self):
+        self.last_poll = time.monotonic()
         if time.monotonic() < self.next_poll:
             return
         try:

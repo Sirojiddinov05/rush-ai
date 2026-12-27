@@ -2049,6 +2049,32 @@ def v1018_test():
         v1018_save_map({'sirojiddinov sirojiddin':{
             'name':'Sirojiddinov Sirojiddin','chat_id':123456789,'chat_type':'private'}},file)
         assert v1018_load_map(file)['sirojiddinov sirojiddin']['chat_id']==123456789
+    # Outside watchdog: no network, the signal is replaced.
+    import rush_heartbeat as watchdog
+    from urllib.parse import parse_qs
+    signals=[];moved=[time.monotonic()];broken=[False]
+    def fake_signal(url):
+        if broken[0]:raise URLError('offline')
+        signals.append(url)
+    beat=watchdog.Heartbeat('u',lambda:moved[0],send=fake_signal)
+    assert beat.beat() and signals==['u']
+    moved[0]-=watchdog.STUCK_SECONDS+1
+    assert not beat.beat() and len(signals)==1
+    moved[0]=time.monotonic();broken[0]=True
+    assert not beat.beat() and beat.failing
+    broken[0]=False
+    assert beat.beat() and not beat.failing
+    good='https://hc-ping.com/'+uid
+    assert watchdog.check_signal_url(' '+good+'\n')==good
+    for bad in ('https://example.com/'+uid,good+'/fail','http://hc-ping.com/'+uid,''):
+        try:watchdog.check_signal_url(bad);accepted=True
+        except ValueError:accepted=False
+        assert not accepted,bad
+    for text in (watchdog.DOWN_TEXT,watchdog.UP_TEXT):
+        address=watchdog.alert_url('1234567890123456:'+'a'*35,9999999999999999,text)
+        # Healthchecks.io accepts at most 1000 characters and replaces $NAME-like parts.
+        assert len(address)<=1000 and '$' not in address and address.isascii()
+        assert parse_qs(urlparse(address).query)=={'chat_id':['9999999999999999'],'text':[text]}
     # Moving to another bot: Telegram and Windows Credential Manager are replaced.
     import rush_telegram_setup as setup
     old,new='11111:'+'a'*30,'22222:'+'b'*30
@@ -3861,6 +3887,7 @@ def rush_live_main(client, credentials, *, ai_preview=False, ai_live=False):
         rush_disable_browser_password_prompt(PROFILE)
         context = rush_open_browser(playwright, viewport={'width': 1365, 'height': 850})
         commands = None
+        heartbeat = None
         stop_reason = ''
         try:
             if ai_live:
@@ -3872,6 +3899,13 @@ def rush_live_main(client, credentials, *, ai_preview=False, ai_live=False):
                                     check_openai=lambda: rush_bot_check_openai(client), get_stats=rush_bot_stats,
                                     # Message numbers belong to one bot, so each bot has its own file.
                                     panel_file=lockdir / f"telegram_panel_{v1018_token().split(':')[0]}.json")
+                from rush_heartbeat import Heartbeat, signal_url
+                if signal_url():
+                    heartbeat = Heartbeat(signal_url(), lambda: commands.last_poll)
+                    heartbeat.start()
+                    print('Сторож включён: если агент замолчит, бот сообщит администратору.')
+                else:
+                    print('Сторож не настроен: о выключенном компьютере бот не сообщит. Откройте Setup Watchdog.cmd.')
             page = context.pages[0] if context.pages else context.new_page()
             auth = {'waiting': False}
             while not rush_live_reload_list(page, credentials, auth, quiet=False):
@@ -4041,6 +4075,8 @@ def rush_live_main(client, credentials, *, ai_preview=False, ai_live=False):
             stop_reason = 'закрыто окно браузера'
             print('Rush AI Live остановлен: окно браузера закрыто.')
         finally:
+            if heartbeat:
+                heartbeat.stop()
             if commands:
                 commands.farewell(stop_reason)
             try:
