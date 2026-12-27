@@ -106,7 +106,7 @@ class ShiftBot:
             return
         context = msg.get("reply_to_message", {})
         previous = context.get("text", "")
-        if text.casefold() == "да" and context.get("from", {}).get("username", "").lower() == CONFIG["telegram_bot"].lower():
+        if text.casefold() == "да" and context.get("from", {}).get("is_bot"):
             lines = previous.splitlines()
             if lines and lines[-1].startswith("/add_operator "):
                 text = lines[-1]

@@ -20,8 +20,6 @@ DEFAULTS = {
     "ai_account": "ai_support",
     # Operator who receives handoffs when no shift has been chosen.
     "default_operator": "Sirojiddinov Sirojiddin",
-    # Telegram bot (username without @) whose token Setup Telegram accepts.
-    "telegram_bot": "sirojiddin_servicebot",
     # Most OpenAI requests the agent may make for one customer message.
     "max_api_calls_per_reply": 7,
     # Days to keep daily log files in %LOCALAPPDATA%\\RushAI\\logs.
@@ -30,7 +28,7 @@ DEFAULTS = {
 
 
 # Settings from older versions that are no longer used; ignored if present.
-RETIRED = {"status_valid_hours"}
+RETIRED = {"status_valid_hours", "telegram_bot"}
 
 
 def _valid(key, value):

@@ -2049,6 +2049,33 @@ def v1018_test():
         v1018_save_map({'sirojiddinov sirojiddin':{
             'name':'Sirojiddinov Sirojiddin','chat_id':123456789,'chat_type':'private'}},file)
         assert v1018_load_map(file)['sirojiddinov sirojiddin']['chat_id']==123456789
+    # Moving to another bot: Telegram and Windows Credential Manager are replaced.
+    import rush_telegram_setup as setup
+    old,new='11111:'+'a'*30,'22222:'+'b'*30
+    names={old:'old_bot',new:'new_bot'};stored=[];started={1}
+    def setup_api(method,params=None,candidate_token=None):
+        if method=='getMe':return {'username':names[candidate_token]}
+        if params['chat_id'] in started:return {'id':params['chat_id'],'type':'private'}
+        rejected=RuntimeError('chat not found');rejected.code=400
+        raise rejected
+    replaced={'v1018_telegram':setup_api,'v1018_configured_token':lambda:old,
+              'keyring':type('Keyring',(),{'set_password':staticmethod(lambda *args:stored.append(args))})}
+    originals={key:getattr(setup,key) for key in replaced}
+    for key,value in replaced.items():setattr(setup,key,value)
+    try:
+        assert setup.check_token(' '+new+'\n')==(new,'new_bot','Найден бот @new_bot. Он заменит @old_bot.') and not stored
+        assert setup.check_token(old)[2]=='Найден бот @old_bot.'
+        try:setup.check_token('not a token');accepted=True
+        except ValueError:accepted=False
+        assert not accepted
+        setup.save_token(new)
+        assert stored==[('RushAI','RUSH_TG_BOT_TOKEN',new)]
+        people={'a':{'name':'A','chat_id':1},'b':{'name':'B','chat_id':2}}
+        assert setup.not_started(people)==['B']
+        started.add(2)
+        assert setup.not_started(people)==[]
+    finally:
+        for key,value in originals.items():setattr(setup,key,value)
     print('Rush AI v10.18: Telegram-получатели, точная привязка, эскалация,')
     print('ссылка на тикет и защита от дублей: OK.')
     print('НЕТ API, Chrome, Telegram-отправки и изменений Rush.')
@@ -3843,7 +3870,8 @@ def rush_live_main(client, credentials, *, ai_preview=False, ai_live=False):
                                     status_labels=SERVICE_STATES, get_status=load_service_status,
                                     set_status=lambda state: save_service_status(state, via='telegram'),
                                     check_openai=lambda: rush_bot_check_openai(client), get_stats=rush_bot_stats,
-                                    panel_file=lockdir / 'telegram_panel.json')
+                                    # Message numbers belong to one bot, so each bot has its own file.
+                                    panel_file=lockdir / f"telegram_panel_{v1018_token().split(':')[0]}.json")
             page = context.pages[0] if context.pages else context.new_page()
             auth = {'waiting': False}
             while not rush_live_reload_list(page, credentials, auth, quiet=False):
