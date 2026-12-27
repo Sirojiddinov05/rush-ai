@@ -1,6 +1,6 @@
 """Rush AI control center: a live dashboard of the agent on this PC.
 
-Run "Open Control Center.cmd". A small web server starts on 127.0.0.1 only,
+Run "Центр управления" in Rush AI.cmd. A small web server starts on 127.0.0.1 only,
 opens the page in the browser and refreshes the numbers every few seconds
 from the agent's own databases. It only reads them: nothing is changed,
 nothing leaves this computer, and customer texts are never shown, only

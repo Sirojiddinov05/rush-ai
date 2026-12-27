@@ -434,7 +434,7 @@ function insights(){const s=S,R=s.handoffs.reasons||{},h=s.handoffs.total,cp=s.c
  if(R['Ошибка связи с OpenAI'])add('crit',`${R['Ошибка связи с OpenAI']} передач из-за ошибок связи с OpenAI — проверьте интернет и ключ.`);
  if(s.usage.unpriced)add('warn',`У ${fmt(s.usage.unpriced)} запросов нет цены — поэтому статистика писала «нет данных».`);
  if(s.learning.pending_review)add('info',`${fmt(s.learning.pending_review)} ответов операторов ждут утверждения (learn-pending).`);
- if(!ev)add('info','Отчётов evals нет — запустите Run Evals.cmd.');else if(ev.passed<ev.total)add('crit',`Evals: пройдено ${ev.passed} из ${ev.total} — откройте отчёт.`);
+ if(!ev)add('info','Отчётов evals нет — нажмите кнопку «Качество ответов» в Rush AI.cmd.');else if(ev.passed<ev.total)add('crit',`Evals: пройдено ${ev.passed} из ${ev.total} — откройте отчёт.`);
  if(!L.length)add('good','Всё в норме. Замечаний нет.');
  const C={good:['var(--good)','✓'],warn:['var(--warn)','!'],crit:['var(--crit)','×'],info:['var(--series)','i']};
  $('#ins').innerHTML=L.map(([l,t])=>`<div class="in"><span class="ic" style="background:${C[l][0]}" aria-label="${{good:'норма',warn:'внимание',crit:'проблема',info:'информация'}[l]}">${C[l][1]}</span><div>${esc(t)}</div></div>`).join('')}
@@ -459,8 +459,8 @@ function safe(name,fn){try{fn()}catch(e){console.error(name,e);showErr(name+': '
 addEventListener('error',e=>showErr((e.message||'ошибка')+(e.lineno?' (строка '+e.lineno+')':'')));
 addEventListener('unhandledrejection',e=>showErr(String(e.reason&&e.reason.message||e.reason)));
 function sources(){const box=$('#src');if(!box)return;
- if(window.RUSH_DEMO){box.innerHTML='<div class="empty">Это демо: цифры сгенерированы для показа дизайна. В Open Control Center.cmd здесь будут ваши настоящие файлы и сколько в них записей.</div>';return}
- if(!S.sources){box.innerHTML='<div class="empty">Сервер старой версии не сообщает источники. Закройте окно консоли и запустите Open Control Center.cmd заново.</div>';return}
+ if(window.RUSH_DEMO){box.innerHTML='<div class="empty">Это демо: цифры сгенерированы для показа дизайна. В центре управления, который открывает Rush AI.cmd, здесь будут ваши настоящие файлы и сколько в них записей.</div>';return}
+ if(!S.sources){box.innerHTML='<div class="empty">Сервер старой версии не сообщает источники. Закройте окно консоли и нажмите кнопку «Центр управления» в Rush AI.cmd заново.</div>';return}
  box.innerHTML=`<table class="srct"><thead><tr><th>Что</th><th>Файл</th><th>Где лежит</th><th style="text-align:right">Записей</th><th>Обновлён</th></tr></thead><tbody>${S.sources.map(x=>`<tr class="${x.updated?'':'miss'}"><td>${esc(x.name)}</td><td><code>${esc(x.file)}</code></td><td>${esc(x.place)}</td><td class="num">${x.rows==null?'—':fmt(x.rows)}</td><td class="mono">${x.updated?esc(String(x.updated).replace('T',' ').slice(0,16)):'файла нет'}</td></tr>`).join('')}</tbody></table>
  <div class="sub" style="margin-top:8px">Страница только читает эти файлы и ничего в них не меняет. «≈ с исправлением» в конвейере — оценка по числу запросов к модели.</div>`}
 let lastSig='';
@@ -677,9 +677,9 @@ const live=$('#live');
 async function tick(){
  if(window.RUSH_DEMO){S=window.RUSH_DEMO();live.className='pill demo';live.innerHTML=`<i class="dot live"></i>Демо-данные · обновлено ${hm(S.now)}:${S.now.slice(17,19)}`;safe('Данные',afterData);draw();return}
  try{const r=await fetch('/api/stats',{cache:'no-store'});if(!r.ok)throw 0;S=await r.json();
-  if(S.version!==PAGE_VERSION){live.className='pill err';live.innerHTML='<i class="dot" style="background:var(--warn)"></i>Запущена старая версия сервера — закройте окно консоли и откройте Open Control Center.cmd заново';safe('Данные',afterData);draw();return}
+  if(S.version!==PAGE_VERSION){live.className='pill err';live.innerHTML='<i class="dot" style="background:var(--warn)"></i>Запущена старая версия сервера — закройте окно консоли и нажмите кнопку «Центр управления» в Rush AI.cmd заново';safe('Данные',afterData);draw();return}
   live.className='pill';live.innerHTML=`<i class="dot${S.agent.running?' live':''}" style="background:${S.agent.running?'var(--good)':'var(--neutral)'}"></i>${S.agent.running?'LIVE':'Агент остановлен'} · обновлено ${hm(S.now)}:${String(S.now).slice(17,19)}`;safe('Данные',afterData);draw()}
- catch(e){if(S&&S.version)console.error(e);live.className='pill err';live.innerHTML='<i class="dot" style="background:var(--crit)"></i>Нет связи — запустите Open Control Center.cmd'}}
+ catch(e){if(S&&S.version)console.error(e);live.className='pill err';live.innerHTML='<i class="dot" style="background:var(--crit)"></i>Нет связи — нажмите кнопку «Центр управления» в Rush AI.cmd'}}
 tick();setInterval(tick,5000);
 </script>
 </body>

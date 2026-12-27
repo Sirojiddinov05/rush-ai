@@ -3,7 +3,7 @@ setlocal
 pushd "%~dp0" || exit /b 1
 set "PYTHONUTF8=1"
 if not exist ".venv\Scripts\python.exe" (
-    echo First run "Setup Rush AI.cmd" in this folder.
+    echo First open "Rush AI.cmd" in this folder.
     pause
     exit /b 1
 )

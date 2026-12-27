@@ -34,7 +34,7 @@ def report_error(exc, key):
 def main():
     key = keyring.get_password("RushAI", "OPENAI_API_KEY") or os.getenv("OPENAI_API_KEY", "").strip()
     if not key:
-        print("В Windows не найден ключ Rush AI. Откройте Save Rush Keys.cmd.")
+        print("В Windows не найден ключ Rush AI. Нажмите кнопку «Ключи и пароль» в Rush AI.cmd.")
         return
     print("Python", sys.version.split()[0], "| openai", version("openai"))
     proxies = [name for name in ("HTTPS_PROXY","HTTP_PROXY","ALL_PROXY") if os.environ.get(name)]

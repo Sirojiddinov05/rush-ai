@@ -1,15 +1,8 @@
 # Only explicitly selected release files are tracked.
 *
 !/.gitignore
-!/Check OpenAI.cmd
-!/Choose Rush Status.cmd
-!/Choose Shift.cmd
 !/README.md
-!/Replace OpenAI Key.cmd
-!/Save Rush Keys.cmd
-!/Setup Rush AI.cmd
 !/Start Rush AI LIVE.cmd
-!/Start Rush AI Preview.cmd
 !/requirements.txt
 !/rush_118_original_templates.json
 !/rush_118_templates_final_review.json
@@ -22,10 +15,8 @@
 !/rush_service_status_3_review.json
 !/rush_start.py
 !/rush_verified_tariffs_v10_13.json
-!/Setup Telegram.cmd
 !/rush_telegram_setup.py
 !/rush_shift_bot.py
-!/Run Tests.cmd
 !/.github/
 !/.github/workflows/
 !/.github/workflows/tests.yml
@@ -34,13 +25,11 @@
 !/rush_log.py
 !/rush_eval_checks.py
 !/rush_evals.py
-!/Run Evals.cmd
 !/evals/
 !/evals/rush_eval_cases.json
 !/rush_export_tickets.py
-!/Export Tickets.cmd
 !/rush_control_center.py
 !/rush_control_center.html
-!/Open Control Center.cmd
 !/rush_heartbeat.py
-!/Setup Watchdog.cmd
+!/rush_menu.py
+!/Rush AI.cmd

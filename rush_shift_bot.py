@@ -192,7 +192,7 @@ class ShiftBot:
         try:
             self.set_status(state)
         except (OSError, ValueError):
-            self.send(cid, "Не удалось сохранить статус. Попробуйте ещё раз или используйте Choose Rush Status.cmd.")
+            self.send(cid, "Не удалось сохранить статус. Попробуйте ещё раз или используйте кнопку «Статус сервиса» в Rush AI.cmd.")
             return
         self.send(cid, "Статус сервиса: " + labels[state] + ". Действует, пока его не сменят.",
                   self.main_keyboard())
@@ -435,7 +435,7 @@ class ShiftBot:
                 self.menu_admin = admin_id
             if not admin_id and self.greeted is None:
                 print("Telegram: администратор не привязан к боту, кнопки управления не появятся."
-                      " Запустите Setup Telegram.cmd.")
+                      " Нажмите кнопку «Telegram-бот» в Rush AI.cmd.")
                 self.greeted = False
             if admin_id and self.greeted != admin_id:
                 self.send(admin_id, "🟢 Rush AI запущен. Кнопки управления под полем ввода.", self.main_keyboard())
