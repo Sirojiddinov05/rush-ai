@@ -2007,9 +2007,9 @@ def v1018_log(uid,fp,action,assignee='',*,ledger_record=False):
 def v1018_test():
     assert v1018_operator_key('  Sirojiddinov   Sirojiddin ')=='sirojiddinov sirojiddin'
     uid='934424ac-e948-44a3-88b8-b5dad00bfc8a'
-    notice=v1018_notice(uid,'Клиент не может завершить поездку','Не могу <завершить> & жду','Подключаю специалиста','Срочный','Муслима')
+    notice=v1018_notice(uid,'Клиент не может завершить поездку','Не могу <завершить> & жду','Подключаю специалиста','Срочный','Муниса')
     assert v1018_ticket_link(uid)=='https://admin.rush.uz/tickets/'+uid
-    assert '934424AC' in notice and 'Срочный' in notice and 'Исполнитель в Rush: Муслима' in notice
+    assert '934424AC' in notice and 'Срочный' in notice and 'Исполнитель в Rush: Муниса' in notice
     assert '<b>Завершение поездки</b>' in notice and 'Не могу &lt;завершить&gt; &amp; жду' in notice
     assert '<blockquote>Подключаю специалиста</blockquote>' in notice
     bare=v1018_notice(uid,'Техническая проблема')
@@ -2033,7 +2033,7 @@ def v1018_test():
     with closing(sqlite3.connect(':memory:')) as db:
         db.execute("ATTACH DATABASE ':memory:' AS custody")
         db.execute('CREATE TABLE custody.human_tickets(ticket TEXT PRIMARY KEY, row_key TEXT, notice TEXT, fingerprint TEXT)')
-        new={'recipient':'Nosir','reason':'Причина','question':'Вопрос','answer':'Ответ','priority':'Срочный','assignee':'Муслима'}
+        new={'recipient':'Nosir','reason':'Причина','question':'Вопрос','answer':'Ответ','priority':'Срочный','assignee':'Муниса'}
         for number,text in enumerate(('handoff-v4:'+json.dumps(new),'handoff-v3:["Nosir","Причина","Вопрос"]',
                                       'handoff-v2:["Причина","Вопрос"]','Причина')):
             db.execute('INSERT INTO custody.human_tickets VALUES(?,?,?,?)',(str(number),'',text,''))
@@ -2049,6 +2049,7 @@ def v1018_test():
         v1018_save_map({'sirojiddinov sirojiddin':{
             'name':'Sirojiddinov Sirojiddin','chat_id':123456789,'chat_type':'private'}},file)
         assert v1018_load_map(file)['sirojiddinov sirojiddin']['chat_id']==123456789
+    assert rush_assignee_for('Nosir')=='Муниса' and rush_assignee_for(DEFAULT_HUMAN_OWNER)==DEFAULT_HUMAN_OWNER
     # Outside watchdog: no network, the signal is replaced.
     import rush_heartbeat as watchdog
     from urllib.parse import parse_qs
@@ -3045,6 +3046,15 @@ def rush_set_header_value(page, url, label, target, allowed):
     return False
 
 
+# Operators on duty whose tickets are assigned to another Rush account.
+RUSH_ASSIGNEES = {'nosir': 'Муниса'}
+
+
+def rush_assignee_for(operator):
+    """Rush assignee for the operator on duty; the Telegram card still goes to the operator."""
+    return RUSH_ASSIGNEES.get(v1018_operator_key(operator), operator)
+
+
 def rush_last_answer(snapshot):
     """The agent's latest message before the customer's current turn, or ''."""
     return next((text for role, _, text in reversed(snapshot) if role == 'operator'), '')
@@ -3056,7 +3066,7 @@ def rush_handoff(page, url, db, row_key, fingerprint, reason, question, answer='
     answer = scrub_payload(answer).strip()[:600]
     reason = reason[:600]
     recipient = rush_shift_owner()
-    assignee = "Муслима" if v1018_operator_key(recipient) == "nosir" else recipient
+    assignee = rush_assignee_for(recipient)
     card = {'recipient': recipient, 'reason': reason, 'question': question, 'answer': answer,
             'priority': 'приоритет проверьте вручную', 'assignee': 'проверьте вручную'}
     def payload():
