@@ -5,8 +5,13 @@ the agent sends a short signal to a Healthchecks.io check every minute. When the
 stop, Healthchecks.io calls the Telegram address made here, and the message arrives from
 our own bot. The signal contains no ticket or customer data.
 
+The signal body is the Telegram chat ID of the operator on duty (empty when the admin is
+on duty). A second Healthchecks.io integration puts it into its request as $BODY, so the
+operator is told only during their own shift.
+
     python rush_heartbeat.py    open the setup window (Setup Watchdog.cmd)
 """
+import json
 import re
 import threading
 import time
@@ -41,8 +46,9 @@ def check_signal_url(value):
     return url
 
 
-def send_signal(url):
-    with urlopen(Request(url, headers={"User-Agent": "agent-heartbeat"}), timeout=10) as response:
+def send_signal(url, duty_chat=None):
+    body = str(duty_chat or "").encode("ascii")
+    with urlopen(Request(url, data=body, method="POST", headers={"User-Agent": "agent-heartbeat"}), timeout=10) as response:
         response.read(100)
 
 
@@ -51,12 +57,22 @@ def alert_url(token, chat_id, text):
     return f"https://api.telegram.org/bot{token}/sendMessage?" + urlencode({"chat_id": chat_id, "text": text})
 
 
+def duty_url(token):
+    """Address of the second integration. It contains the bot token: keep it private."""
+    return f"https://api.telegram.org/bot{token}/sendMessage"
+
+
+def duty_body(text):
+    """Request body: Healthchecks.io replaces $BODY with the chat ID from the latest signal."""
+    return json.dumps({"chat_id": "$BODY", "text": text}, ensure_ascii=False)
+
+
 class Heartbeat(threading.Thread):
     """Sends the signal while last_activity() (time.monotonic) stays fresh."""
 
-    def __init__(self, url, last_activity, send=send_signal):
+    def __init__(self, url, last_activity, duty_chat=lambda: None, send=send_signal):
         super().__init__(name="heartbeat", daemon=True)
-        self.url, self.last_activity, self.send = url, last_activity, send
+        self.url, self.last_activity, self.duty_chat, self.send = url, last_activity, duty_chat, send
         self.stopped = threading.Event()
         self.failing = False
 
@@ -64,7 +80,7 @@ class Heartbeat(threading.Thread):
         if time.monotonic() - self.last_activity() > STUCK_SECONDS:
             return False
         try:
-            self.send(self.url)
+            self.send(self.url, self.duty_chat())
         except (OSError, HTTPException) as exc:
             if not self.failing:
                 print("Сторож: сигнал не отправлен:", type(exc).__name__)
@@ -116,18 +132,27 @@ def main():
         else:
             message.set("Адрес сохранён, пробный сигнал отправлен. Теперь кнопка 2.")
 
-    def copy(text, field):
+    def copy(value, place, secret=False):
         root.clipboard_clear()
-        root.clipboard_append(alert_url(token, admin["chat_id"], text))
+        root.clipboard_append(value)
         root.update()
-        message.set(f"Скопировано. Вставьте в поле URL под «{field}» на Healthchecks.io."
-                    " Никому не отправляйте: внутри токен бота.")
+        message.set("Скопировано. Вставьте " + place + " на Healthchecks.io."
+                    + (" Никому не отправляйте: внутри токен бота." if secret else ""))
+
+    def copy_button(label, value, place, secret=False):
+        tk.Button(root, text=label, command=lambda: copy(value, place, secret)).pack(fill="x", padx=20, pady=4)
 
     tk.Button(root, text="1. Вставить адрес сигнала", command=paste).pack(fill="x", padx=20, pady=4)
-    tk.Button(root, text="2. Скопировать адрес для «goes down»",
-              command=lambda: copy(DOWN_TEXT, "Execute when a check goes down")).pack(fill="x", padx=20, pady=4)
-    tk.Button(root, text="3. Скопировать адрес для «goes up»",
-              command=lambda: copy(UP_TEXT, "Execute when a check goes up")).pack(fill="x", padx=20, pady=(4, 16))
+    tk.Label(root, text="Webhook для администратора (метод GET)").pack(pady=(10, 0))
+    copy_button("2. Адрес для «goes down»", alert_url(token, admin["chat_id"], DOWN_TEXT),
+                "в поле URL под «Execute when a check goes down»", True)
+    copy_button("3. Адрес для «goes up»", alert_url(token, admin["chat_id"], UP_TEXT),
+                "в поле URL под «Execute when a check goes up»", True)
+    tk.Label(root, text="Второй Webhook для дежурного (метод POST)").pack(pady=(10, 0))
+    copy_button("4. Адрес, один для обоих полей URL", duty_url(token), "в оба поля URL", True)
+    copy_button("5. Request Body для «goes down»", duty_body(DOWN_TEXT), "в Request Body под «goes down»")
+    copy_button("6. Request Body для «goes up»", duty_body(UP_TEXT), "в Request Body под «goes up»")
+    copy_button("7. Request Headers, один для обоих", "Content-Type: application/json", "в оба поля Request Headers")
     root.mainloop()
     print("Сторож настроен: сигнал пойдёт при следующем запуске LIVE." if signal_url()
           else "Адрес сигнала не сохранён. Сторож выключен.")
